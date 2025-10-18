@@ -1,0 +1,682 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexPlumb — Your Plumbing Marketplace</title>
+  <meta name="description"
+    content="Find verified plumbers, get quotes, and book jobs — safe and fast with NexPlumb's professional marketplace.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/home.css' %}">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+
+<body>
+  <!-- Custom Cursor -->
+  <div class="cursor"></div>
+  <div class="cursor-follower"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container navbar-container">
+      <a href="#" class="logo">
+        <div class="logo-svg"></div>
+        NexPlumb
+      </a>
+
+      <ul class="nav-menu">
+        <li><a href="#home" class="nav-link active">Home</a></li>
+        <li><a href="#about" class="nav-link">About Us</a></li>
+        <li><a href="#services" class="nav-link">Our Services</a></li>
+        <li><a href="#portfolio" class="nav-link">Portfolio</a></li>
+        <li><a href="#blog" class="nav-link">Blog</a></li>
+        <li><a href="#contact" class="nav-link">Contact Us</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <div class="search-container">
+          <input type="text" class="search-input" placeholder="Search..." aria-label="Search">
+        </div>
+        <button class="search-toggle" aria-label="Toggle search">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <a href="{% url 'users:login' %}" class="btn btn-outline">Login</a>
+        <button class="mobile-toggle" aria-label="Toggle menu">
+          <span class="hamburger"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section id="home" class="hero">
+    <div class="container hero-container">
+      <div class="hero-content">
+        <h1 class="hero-title">Connect with Trusted Plumbing Professionals</h1>
+        <p class="hero-subtitle">Find verified plumbers, get quotes, and book jobs — all in one secure platform designed
+          for both homeowners and professionals.</p>
+        <div class="hero-actions">
+          <a href="#contact" class="btn btn-primary">Get Started</a>
+          <a href="#services" class="btn btn-outline">Explore Services</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="dashboard-mockup">
+          <div class="dashboard-placeholder">
+            <img src="{% static 'images/dashboard.png' %}" alt="">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="section about">
+    <div class="container about-container">
+      <div class="about-content">
+        <h2 class="about-title">Why Choose NexPlumb?</h2>
+        <p class="about-text">NexPlumb was founded by plumbing professionals who saw the need for a better way to
+          connect qualified plumbers with homeowners. Our platform ensures quality, transparency, and fair pricing for
+          everyone involved.</p>
+
+        <div class="about-features">
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <div>
+              <h3>Verified Professionals</h3>
+              <p>All plumbers are background-checked and licensed</p>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 16l4-4-4-4"></path>
+                <path d="M8 12h8"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>Secure Payments</h3>
+              <p>Escrow system protects both homeowners and professionals</p>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div>
+              <h3>Quick Response</h3>
+              <p>Get multiple quotes within hours, not days</p>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>24/7 Support</h3>
+              <p>Our team is always here to help you</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="trust-badges">
+          <div class="badge">
+            <div class="badge-number">500+</div>
+            <div class="badge-text">Verified Pros</div>
+          </div>
+          <div class="badge">
+            <div class="badge-number">24/7</div>
+            <div class="badge-text">Support</div>
+          </div>
+          <div class="badge">
+            <div class="badge-number">5,000+</div>
+            <div class="badge-text">Happy Clients</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-visual">
+        <div class="about-image">
+          <div class="image-placeholder">
+            <img src="{% static 'images/about.png' %}" alt="">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="services" class="section services">
+    <div class="container">
+      <div class="services-header">
+        <h2 class="section-title">Our Services</h2>
+        <p>Comprehensive plumbing solutions for residential and commercial properties</p>
+      </div>
+
+      <div class="services-filters">
+        <div class="filter-chip active" data-filter="all">All Services</div>
+        <div class="filter-chip" data-filter="residential">Residential</div>
+        <div class="filter-chip" data-filter="commercial">Commercial</div>
+        <div class="filter-chip" data-filter="emergency">Emergency</div>
+      </div>
+
+      <div class="services-grid">
+        <!-- Residential Services -->
+        <div class="service-card" data-category="residential">
+          <div class="service-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          </div>
+          <h3 class="service-title">Residential Pipe Repair</h3>
+          <p class="service-description">Fix leaks, bursts, and corrosion in homes with durable pipe solutions</p>
+        </div>
+
+        <div class="service-card" data-category="residential">
+          <div class="service-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+            </svg>
+          </div>
+          <h3 class="service-title">Fixture Installation</h3>
+          <p class="service-description">Professional installation of sinks, toilets, faucets in homes</p>
+        </div>
+
+        <!-- Commercial Services -->
+        <div class="service-card" data-category="commercial">
+          <div class="service-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+          </div>
+          <h3 class="service-title">Commercial Plumbing</h3>
+          <p class="service-description">Complete plumbing solutions for office buildings and facilities</p>
+        </div>
+
+        <div class="service-card" data-category="commercial">
+          <div class="service-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <h3 class="service-title">Restaurant Plumbing</h3>
+          <p class="service-description">Specialized services for restaurants and food service establishments</p>
+        </div>
+
+        <!-- Emergency Services -->
+        <div class="service-card" data-category="emergency">
+          <div class="service-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          <h3 class="service-title">24/7 Emergency Service</h3>
+          <p class="service-description">Rapid response for urgent plumbing emergencies any time of day</p>
+        </div>
+
+        <div class="service-card" data-category="emergency">
+          <div class="service-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <h3 class="service-title">Flood Prevention</h3>
+          <p class="service-description">Emergency response and prevention for flooding situations</p>
+        </div>
+
+        <!-- Additional Services -->
+        <div class="service-card" data-category="residential commercial">
+          <div class="service-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+            </svg>
+          </div>
+          <h3 class="service-title">Leak Detection</h3>
+          <p class="service-description">Advanced technology to find hidden leaks without damage</p>
+        </div>
+
+        <div class="service-card" data-category="residential commercial">
+          <div class="service-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 14 10 14 10 20"></polyline>
+              <polyline points="20 10 14 10 14 4"></polyline>
+              <line x1="14" y1="10" x2="21" y2="3"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+          </div>
+          <h3 class="service-title">Drain Cleaning</h3>
+          <p class="service-description">Clear clogs and prevent future blockages in all drain types</p>
+        </div>
+
+        <div class="service-card" data-category="residential commercial">
+          <div class="service-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 3h12l4 6-10 13L2 9l4-6z"></path>
+              <path d="M12 10l-2-2"></path>
+              <path d="M12 10l2-2"></path>
+              <path d="M9 15l3 3"></path>
+              <path d="M9 15l-1 1"></path>
+            </svg>
+          </div>
+          <h3 class="service-title">Water Heater Installation</h3>
+          <p class="service-description">Tank and tankless options with professional installation</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portfolio Section -->
+  <section id="portfolio" class="section portfolio">
+    <div class="container">
+      <div class="portfolio-header">
+        <h2 class="section-title">Our Portfolio</h2>
+        <p>See examples of our quality workmanship and successful projects</p>
+      </div>
+
+      <div class="portfolio-filters">
+        <div class="filter-chip active" data-filter="all">All Projects</div>
+        <div class="filter-chip" data-filter="bathroom">Bathroom</div>
+        <div class="filter-chip" data-filter="kitchen">Kitchen</div>
+        <div class="filter-chip" data-filter="outdoor">Outdoor</div>
+        <div class="filter-chip" data-filter="commercial">Commercial</div>
+      </div>
+
+      <div class="portfolio-grid">
+        <!-- Bathroom Projects -->
+        <div class="portfolio-item" data-category="bathroom">
+          <div class="portfolio-image" style="background: linear-gradient(45deg, #0F172A, #1E293B);">
+            <img src="{% static 'images/bathroom_installation.png' %}" alt="">
+          </div>
+          <div class="portfolio-overlay">
+            <span class="portfolio-category">Bathroom Remodel</span>
+            <h3 class="portfolio-title">Modern Bathroom Installation</h3>
+          </div>
+        </div>
+
+        <div class="portfolio-item" data-category="bathroom">
+          <div class="portfolio-image" style="background: linear-gradient(45deg, #1E293B, #0F172A);">
+            <img src="{% static 'images/shower_installation.png' %}" alt="">
+          </div>
+          <div class="portfolio-overlay">
+            <span class="portfolio-category">Bathroom</span>
+            <h3 class="portfolio-title">Luxury Shower Installation</h3>
+          </div>
+        </div>
+
+        <!-- Kitchen Projects -->
+        <div class="portfolio-item" data-category="kitchen">
+          <div class="portfolio-image" style="background: linear-gradient(45deg, #0F172A, #1E293B);">
+            <img src="{% static 'images/kitchen_plumbing.png' %}" alt="">
+          </div>
+          <div class="portfolio-overlay">
+            <span class="portfolio-category">Kitchen</span>
+            <h3 class="portfolio-title">Commercial Kitchen Plumbing</h3>
+          </div>
+        </div>
+
+        <div class="portfolio-item" data-category="kitchen">
+          <div class="portfolio-image" style="background: linear-gradient(45deg, #1E293B, #0F172A);">
+            <img src="{% static 'images/kitchen_upgrade.png' %}" alt="">
+          </div>
+          <div class="portfolio-overlay">
+            <span class="portfolio-category">Kitchen</span>
+            <h3 class="portfolio-title">Residential Kitchen Upgrade</h3>
+          </div>
+        </div>
+
+        <!-- Outdoor Projects -->
+        <div class="portfolio-item" data-category="outdoor">
+          <div class="portfolio-image" style="background: linear-gradient(45deg, #0F172A, #1E293B);">
+            <img src="{% static 'images/garden_system.png' %}" alt="">
+          </div>
+          <div class="portfolio-overlay">
+            <span class="portfolio-category">Outdoor</span>
+            <h3 class="portfolio-title">Garden Irrigation System</h3>
+          </div>
+        </div>
+
+        <div class="portfolio-item" data-category="outdoor">
+          <div class="portfolio-image" style="background: linear-gradient(45deg, #1E293B, #0F172A);">
+            <img src="{% static 'images/pool_plumbing.png' %}" alt="">
+          </div>
+          <div class="portfolio-overlay">
+            <span class="portfolio-category">Outdoor</span>
+            <h3 class="portfolio-title">Pool Plumbing Installation</h3>
+          </div>
+        </div>
+
+        <!-- Commercial Projects -->
+        <div class="portfolio-item" data-category="commercial">
+          <div class="portfolio-image" style="background: linear-gradient(45deg, #0F172A, #1E293B);">
+            <img src="{% static 'images/building_plumbing.png' %}" alt="">
+          </div>
+          <div class="portfolio-overlay">
+            <span class="portfolio-category">Commercial</span>
+            <h3 class="portfolio-title">Office Building Plumbing</h3>
+          </div>
+        </div>
+
+        <div class="portfolio-item" data-category="commercial">
+          <div class="portfolio-image" style="background: linear-gradient(45deg, #1E293B, #0F172A);">
+            <img src="{% static 'images/shooping_installation.png' %}" alt="">
+          </div>
+          <div class="portfolio-overlay">
+            <span class="portfolio-category">Commercial</span>
+            <h3 class="portfolio-title">Shopping Center Installation</h3>
+          </div>
+        </div>
+
+        <!-- Pipe Repair Projects -->
+        <div class="portfolio-item" data-category="bathroom kitchen">
+          <div class="portfolio-image" style="background: linear-gradient(45deg, #0F172A, #1E293B);">
+            <img src="{% static 'images/pipe_replacement.png' %}" alt="">
+          </div>
+          <div class="portfolio-overlay">
+            <span class="portfolio-category">Pipe Repair</span>
+            <h3 class="portfolio-title">Copper Pipe Replacement</h3>
+          </div>
+        </div>
+
+        <div class="portfolio-item" data-category="commercial">
+          <div class="portfolio-image" style="background: linear-gradient(45deg, #1E293B, #0F172A);">
+            <img src="{% static 'images/basement_repair.png' %}" alt="">
+          </div>
+          <div class="portfolio-overlay">
+            <span class="portfolio-category">Emergency</span>
+            <h3 class="portfolio-title">Basement Flood Repair</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Blog Section -->
+  <section id="blog" class="section blog">
+    <div class="container">
+      <div class="blog-header">
+        <h2 class="section-title">From Our Blog</h2>
+        <p>Helpful tips, industry news, and plumbing insights</p>
+      </div>
+
+      <div class="blog-grid">
+        <article class="blog-card">
+          <div class="blog-image" style="background: linear-gradient(45deg, #0F172A, #1E293B);">
+            <img src="{% static 'images/drains_home.png' %}" alt="">
+          </div>
+          <div class="blog-content">
+            <div class="blog-meta">
+              <span class="blog-date">June 15, 2023</span>
+              <span class="blog-category">Maintenance</span>
+            </div>
+            <h3 class="blog-title">How to Prevent Clogged Drains in Your Home</h3>
+            <p class="blog-excerpt">Learn simple habits and maintenance tips to keep your drains flowing freely and
+              avoid costly plumbing emergencies.</p>
+            <a href="#" class="blog-link">Read More</a>
+          </div>
+        </article>
+
+        <article class="blog-card">
+          <div class="blog-image" style="background: linear-gradient(45deg, #1E293B, #0F172A);">
+            <img src="{% static 'images/tankless_water.png' %}" alt="">
+          </div>
+          <div class="blog-content">
+            <div class="blog-meta">
+              <span class="blog-date">May 28, 2023</span>
+              <span class="blog-category">Technology</span>
+            </div>
+            <h3 class="blog-title">The Benefits of Tankless Water Heaters</h3>
+            <p class="blog-excerpt">Discover why tankless water heaters are becoming increasingly popular and whether
+              one might be right for your home.</p>
+            <a href="#" class="blog-link">Read More</a>
+          </div>
+        </article>
+
+        <article class="blog-card">
+          <div class="blog-image" style="background: linear-gradient(45deg, #0F172A, #1E293B);">
+            <img src="{% static 'images/diy_plumbing.png' %}" alt="">
+          </div>
+          <div class="blog-content">
+            <div class="blog-meta">
+              <span class="blog-date">April 12, 2023</span>
+              <span class="blog-category">DIY</span>
+            </div>
+            <h3 class="blog-title">When to Call a Pro: DIY Plumbing Don'ts</h3>
+            <p class="blog-excerpt">Some plumbing projects are fine for DIY, but others can lead to disaster. Learn
+              which jobs require professional expertise.</p>
+            <a href="#" class="blog-link">Read More</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="section contact">
+    <div class="container contact-container">
+      <div class="contact-form">
+        <h2 class="section-title">Get In Touch</h2>
+        <form id="contactForm">
+          <div class="form-group">
+            <label for="name" class="form-label">Full Name</label>
+            <input type="text" id="name" class="form-input" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="form-label">Email Address</label>
+            <input type="email" id="email" class="form-input" required>
+          </div>
+
+          <div class="form-group">
+            <label for="phone" class="form-label">Phone Number</label>
+            <input type="tel" id="phone" class="form-input">
+          </div>
+
+          <div class="form-group">
+            <label for="message" class="form-label">Message</label>
+            <textarea id="message" class="form-input form-textarea" required></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Send Message</button>
+        </form>
+      </div>
+
+      <div class="contact-info">
+        <h2 class="section-title">Contact Info</h2>
+
+        <div class="contact-details">
+          <div class="contact-item">
+            <div class="contact-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+            </div>
+            <div>
+              <h3>Email</h3>
+              <p>info@nexplumb.com</p>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                </path>
+              </svg>
+            </div>
+            <div>
+              <h3>Phone</h3>
+              <p>(555) 123-4567</p>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <div>
+              <h3>Service Area</h3>
+              <p>Nationwide coverage with local professionals</p>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div>
+              <h3>Hours</h3>
+              <p>Emergency services: 24/7<br>Office: Mon-Fri 8am-6pm</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-map">
+          <div id="map"></div>
+        </div>
+
+        <div class="chat-note">
+          <strong>Live chat available:</strong> Our in-app messaging system allows you to chat directly with
+          professionals in real-time.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-container">
+      <div class="footer-col">
+        <a href="#" class="logo">
+          <div class="logo-svg"></div>
+          NexPlumb
+        </a>
+        <p>Connecting homeowners with trusted plumbing professionals since 2023.</p>
+
+        <div class="footer-newsletter">
+          <input type="email" class="newsletter-input" placeholder="Your email" aria-label="Subscribe to newsletter">
+          <button class="newsletter-btn" aria-label="Subscribe">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h3>Quick Links</h3>
+        <ul class="footer-links">
+          <li><a href="#home" class="footer-link">Home</a></li>
+          <li><a href="#about" class="footer-link">About Us</a></li>
+          <li><a href="#services" class="footer-link">Our Services</a></li>
+          <li><a href="#portfolio" class="footer-link">Portfolio</a></li>
+          <li><a href="#blog" class="footer-link">Blog</a></li>
+          <li><a href="#contact" class="footer-link">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Services</h3>
+        <ul class="footer-links">
+          <li><a href="#" class="footer-link">Pipe Repair</a></li>
+          <li><a href="#" class="footer-link">Leak Detection</a></li>
+          <li><a href="#" class="footer-link">Drain Cleaning</a></li>
+          <li><a href="#" class="footer-link">Water Heater</a></li>
+          <li><a href="#" class="footer-link">Emergency Services</a></li>
+          <li><a href="#" class="footer-link">Fixture Installation</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Connect</h3>
+        <ul class="footer-links">
+          <li><a href="#" class="footer-link">Facebook</a></li>
+          <li><a href="#" class="footer-link">Twitter</a></li>
+          <li><a href="#" class="footer-link">Instagram</a></li>
+          <li><a href="#" class="footer-link">LinkedIn</a></li>
+          <li><a href="#" class="footer-link">YouTube</a></li>
+          <li><a href="#" class="footer-link">Careers</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>&copy; 2023 NexPlumb. All rights reserved. <a href="#" style="color: #94A3B8;">Privacy Policy</a> | <a href="#"
+          style="color: #94A3B8;">Terms of Service</a></p>
+    </div>
+  </footer>
+
+  <!-- Back to Top Button -->
+  <a href="#" class="back-to-top" aria-label="Back to top">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </a>
+  <script src="/static/js/home.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script> 
+</body>
+
+</html>

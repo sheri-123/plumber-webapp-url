@@ -1,0 +1,2169 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --bg: #0f1724;
+        --panel: #0b1220;
+        --muted: #9aa4b2;
+        --accent: #00c2a8;
+        --accent-2: #5b7fff;
+        --glass: rgba(255, 255, 255, 0.04);
+        --text-primary: #e6eef6;
+        --text-secondary: #94a3b8;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --info: #3b82f6;
+        --border-radius: 12px;
+        --transition: all 0.3s ease;
+        --header-height: 70px;
+        --purple: #8B5CF6;
+        --pink: #EC4899;
+        --cyan: #06B6D4;
+    }
+
+    /* Light Theme */
+    [data-theme="light"] {
+        --bg: #f8fafc;
+        --panel: #ffffff;
+        --muted: #64748b;
+        --text-primary: #1e293b;
+        --text-secondary: #475569;
+        --glass: rgba(0, 0, 0, 0.04);
+    }
+
+    /* Water Theme */
+    [data-theme="water"] {
+        --bg: #0a2e36;
+        --panel: #083038;
+        --accent: #27fbdf;
+        --accent-2: #14ccb6;
+        --text-primary: #e6eef6;
+        --text-secondary: #8fbbbd;
+    }
+
+    /* Military Theme */
+    [data-theme="military"] {
+        --bg: #2d4a2d;
+        --panel: #223622;
+        --accent: #9eb467;
+        --accent-2: #7d8c4a;
+        --text-primary: #e6eef6;
+        --text-secondary: #a8b89a;
+    }
+
+    .bookings-container {
+        padding: 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .section-header {
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--glass);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        color: var(--text-primary);
+        margin-bottom: 5px;
+    }
+
+    .section-subtitle {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .add-booking-btn {
+        background: var(--accent);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 2px 8px rgba(74, 144, 226, 0.3);
+    }
+
+    .add-booking-btn:hover {
+        background: var(--accent-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(74, 144, 226, 0.4);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: var(--accent);
+        margin: 10px 0;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .stat-change {
+        display: flex;
+        align-items: center;
+        margin-top: 10px;
+        font-size: 0.85rem;
+    }
+
+    .change-positive {
+        color: var(--success);
+    }
+
+    .change-negative {
+        color: var(--danger);
+    }
+
+    .booking-list {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .booking-header {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 0.8fr 0.5fr;
+        padding: 15px 20px;
+        background: var(--glass);
+        font-weight: bold;
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--glass);
+    }
+
+    .booking-item {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 0.8fr 0.5fr;
+        padding: 15px 20px;
+        border-bottom: 1px solid var(--glass);
+        transition: var(--transition);
+    }
+
+    .booking-item:last-child {
+        border-bottom: none;
+    }
+
+    .booking-item:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .booking-service {
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+
+    .booking-customer {
+        color: var(--text-secondary);
+    }
+
+    .booking-date,
+    .booking-time {
+        color: var(--text-secondary);
+    }
+
+    .booking-status {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        text-align: center;
+        display: inline-block;
+    }
+
+    .status-confirmed {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--success);
+    }
+
+    .status-pending {
+        background: rgba(245, 158, 11, 0.15);
+        color: var(--warning);
+    }
+
+    .status-completed {
+        background: rgba(59, 130, 246, 0.15);
+        color: var(--info);
+    }
+
+    .status-cancelled {
+        background: rgba(239, 68, 68, 0.15);
+        color: var(--danger);
+    }
+
+    .calendar-section {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .calendar-container {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .calendar-nav {
+        display: flex;
+        gap: 10px;
+    }
+
+    .calendar-nav button {
+        background: var(--glass);
+        border: none;
+        color: var(--text-primary);
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .calendar-nav button:hover {
+        background: var(--accent);
+        color: white;
+    }
+
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 5px;
+    }
+
+    .calendar-day {
+        text-align: center;
+        padding: 10px 0;
+        font-weight: bold;
+        color: var(--text-secondary);
+    }
+
+    .calendar-date {
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: var(--transition);
+        color: var(--text-primary);
+    }
+
+    .calendar-date:hover {
+        background: var(--glass);
+    }
+
+    .calendar-date.today {
+        background: var(--accent);
+        color: white;
+    }
+
+    .calendar-date.has-booking {
+        position: relative;
+    }
+
+    .calendar-date.has-booking::after {
+        content: '';
+        position: absolute;
+        bottom: 5px;
+        width: 5px;
+        height: 5px;
+        background: var(--accent);
+        border-radius: 50%;
+    }
+
+    .upcoming-bookings {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .upcoming-header {
+        margin-bottom: 20px;
+        color: var(--text-primary);
+    }
+
+    .upcoming-item {
+        padding: 15px;
+        border-bottom: 1px solid var(--glass);
+        transition: var(--transition);
+    }
+
+    .upcoming-item:last-child {
+        border-bottom: none;
+    }
+
+    .upcoming-item:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .upcoming-service {
+        font-weight: 500;
+        color: var(--text-primary);
+        margin-bottom: 5px;
+    }
+
+    .upcoming-details {
+        display: flex;
+        justify-content: space-between;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .service-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .service-stat {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+    }
+
+    .service-stat:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .service-name {
+        color: var(--text-primary);
+        margin-bottom: 10px;
+        font-weight: 500;
+    }
+
+    .service-count {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: var(--accent-2);
+    }
+
+    .booking-timeline {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .timeline-header {
+        margin-bottom: 20px;
+        color: var(--text-primary);
+    }
+
+    .timeline-container {
+        position: relative;
+        padding-left: 30px;
+    }
+
+    .timeline-container::before {
+        content: '';
+        position: absolute;
+        left: 10px;
+        top: 0;
+        height: 100%;
+        width: 2px;
+        background: var(--glass);
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 25px;
+    }
+
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: -30px;
+        top: 5px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--accent);
+    }
+
+    .timeline-date {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-bottom: 5px;
+    }
+
+    .timeline-content {
+        color: var(--text-primary);
+    }
+
+    .emergency-bookings {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid var(--danger);
+    }
+
+    .emergency-header {
+        color: var(--text-primary);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .emergency-icon {
+        color: var(--danger);
+    }
+
+    .emergency-item {
+        padding: 15px;
+        background: rgba(239, 68, 68, 0.1);
+        border-radius: 8px;
+        margin-bottom: 15px;
+        transition: var(--transition);
+    }
+
+    .emergency-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .emergency-item:hover {
+        background: rgba(239, 68, 68, 0.15);
+    }
+
+    .emergency-service {
+        font-weight: 500;
+        color: var(--text-primary);
+        margin-bottom: 5px;
+    }
+
+    .emergency-details {
+        display: flex;
+        justify-content: space-between;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .revenue-overview {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .revenue-header {
+        margin-bottom: 20px;
+        color: var(--text-primary);
+    }
+
+    .revenue-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    .revenue-stat {
+        text-align: center;
+        padding: 15px;
+        background: var(--glass);
+        border-radius: 8px;
+    }
+
+    .revenue-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--accent);
+        margin: 10px 0;
+    }
+
+    .revenue-label {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    /* New Enhanced Sections */
+    .plumber-performance {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .performance-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    .performance-card {
+        background: var(--glass);
+        border-radius: 8px;
+        padding: 15px;
+        transition: var(--transition);
+    }
+
+    .performance-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .plumber-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 10px;
+    }
+
+    .performance-stats {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+    }
+
+    .performance-stat {
+        text-align: center;
+    }
+
+    .performance-value {
+        font-weight: bold;
+        color: var(--accent);
+        margin-bottom: 2px;
+    }
+
+    .performance-label {
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+    }
+
+    .customer-feedback {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .feedback-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .feedback-card {
+        background: var(--glass);
+        border-radius: 8px;
+        padding: 15px;
+        transition: var(--transition);
+    }
+
+    .feedback-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .customer-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 5px;
+    }
+
+    .feedback-rating {
+        color: var(--warning);
+        margin-bottom: 8px;
+    }
+
+    .feedback-comment {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    .service-details {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 15px;
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--glass);
+    }
+
+    .detail-label {
+        color: var(--text-secondary);
+    }
+
+    .detail-value {
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+        background: var(--panel);
+        margin: 2% auto;
+        padding: 0;
+        border-radius: var(--border-radius);
+        width: 90%;
+        max-width: 600px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-header {
+        padding: 20px;
+        border-bottom: 1px solid var(--glass);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-title {
+        font-size: 1.3rem;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .close-modal {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .close-modal:hover {
+        color: var(--text-primary);
+    }
+
+    .modal-body {
+        padding: 20px;
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--glass);
+        border-radius: var(--border-radius);
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        font-size: 0.9rem;
+        transition: var(--transition);
+    }
+
+    /* Fix select dropdown colors inside modal */
+    .modal-body select.form-control {
+        background: var(--bg-primary);
+        color: var(--text-primary);
+    }
+
+    .modal-body select.form-control option {
+        background: var(--panel);
+        /* dropdown background */
+        color: var(--text-primary);
+        /* dropdown text */
+    }
+
+    .modal-body select.form-control option:hover {
+        background: var(--accent);
+        color: #fff;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .modal-footer {
+        padding: 20px;
+        border-top: 1px solid var(--glass);
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: var(--transition);
+    }
+
+    .btn-primary {
+        background: var(--accent);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--accent-dark);
+    }
+
+    .btn-secondary {
+        background: var(--glass);
+        color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+        background: var(--glass-dark);
+    }
+
+    .status-actions {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    .status-btn {
+        padding: 4px 8px;
+        border: none;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .status-confirm {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--success);
+    }
+
+    .status-confirm:hover {
+        background: rgba(16, 185, 129, 0.3);
+    }
+
+    .status-cancel {
+        background: rgba(239, 68, 68, 0.2);
+        color: var(--danger);
+    }
+
+    .status-cancel:hover {
+        background: rgba(239, 68, 68, 0.3);
+    }
+
+    .status-complete {
+        background: rgba(59, 130, 246, 0.2);
+        color: var(--info);
+    }
+
+    .status-complete:hover {
+        background: rgba(59, 130, 246, 0.3);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-secondary);
+    }
+
+    .empty-state-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+
+    .loading {
+        text-align: center;
+        padding: 20px;
+        color: var(--text-secondary);
+    }
+
+    .calendar-title {
+        font-size: 1.2rem;
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+
+    .year-select {
+        background: var(--glass);
+        border: 1px solid var(--glass);
+        color: var(--text-primary);
+        padding: 5px 10px;
+        border-radius: var(--border-radius);
+    }
+
+    /* Enhanced Responsive Design */
+    @media (max-width: 1200px) {
+        .bookings-container {
+            padding: 15px;
+        }
+
+        .calendar-section {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .performance-grid,
+        .feedback-grid {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .bookings-container {
+            padding: 10px;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .modal-content {
+            width: 95%;
+            margin: 5% auto;
+        }
+
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .header-actions {
+            width: 100%;
+            justify-content: flex-end;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .revenue-stats {
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .performance-grid,
+        .feedback-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .bookings-container {
+            padding: 5px;
+        }
+
+        .section-header {
+            margin-bottom: 15px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .revenue-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .service-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .status-actions {
+            flex-direction: column;
+        }
+
+        .status-btn {
+            text-align: center;
+        }
+
+        .header-actions {
+            justify-content: stretch;
+        }
+
+        .add-booking-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .calendar-header {
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .calendar-nav {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .performance-stats {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .performance-stat {
+            text-align: left;
+        }
+    }
+
+    @media (max-width: 1024px) {
+        .calendar-section {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        }
+
+        .revenue-stats {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+
+        .booking-header,
+        .booking-item {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .booking-header .booking-time,
+        .booking-item .booking-time,
+        .booking-header .booking-status,
+        .booking-item .booking-status {
+            display: none;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .revenue-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .service-stats {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+
+        .booking-header,
+        .booking-item {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-header .booking-customer,
+        .booking-item .booking-customer {
+            display: none;
+        }
+
+        .service-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .calendar-grid {
+            gap: 2px;
+        }
+
+        .calendar-date {
+            height: 35px;
+            font-size: 0.9rem;
+        }
+    }
+
+    /* Print Styles */
+    @media print {
+        .header-actions,
+        .add-booking-btn {
+            display: none;
+        }
+
+        .bookings-container {
+            padding: 0;
+        }
+
+        .stat-card,
+        .booking-list,
+        .calendar-container,
+        .upcoming-bookings {
+            box-shadow: none;
+            border: 1px solid #ddd;
+        }
+    }
+
+    /* High contrast mode support */
+    @media (prefers-contrast: high) {
+        :root {
+            --glass: rgba(255, 255, 255, 0.1);
+            --border-radius: 4px;
+        }
+
+        .stat-card,
+        .booking-list,
+        .calendar-container,
+        .upcoming-bookings {
+            border: 2px solid var(--text-primary);
+        }
+    }
+
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            transition: none !important;
+            animation: none !important;
+        }
+
+        .stat-card:hover,
+        .booking-item:hover,
+        .service-stat:hover {
+            transform: none;
+        }
+    }
+
+    /* Dark mode auto detection */
+    @media (prefers-color-scheme: dark) {
+        [data-theme="light"] {
+            --bg: #0f1724;
+            --panel: #0b1220;
+            --text-primary: #e6eef6;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'home' %}">Home</a> / Bookings
+{% endblock %}
+
+{% block content %}
+<div class="bookings-container">
+    <!-- Section 1: Booking Statistics -->
+    <div class="section-header">
+        <div>
+            <h2 class="section-title">Plumbing Service Dashboard</h2>
+            <p class="section-subtitle">Complete overview of your plumbing business operations</p>
+        </div>
+        <div class="header-actions">
+            <button class="add-booking-btn" onclick="openBookingModal()">
+                <span>+</span> Schedule Service
+            </button>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Bookings</div>
+            <div class="stat-value" id="total-bookings">0</div>
+            <div class="stat-change change-positive">Loading...</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Completed Jobs</div>
+            <div class="stat-value" id="completed-bookings">0</div>
+            <div class="stat-change change-positive">Loading...</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Pending Bookings</div>
+            <div class="stat-value" id="pending-bookings">0</div>
+            <div class="stat-change change-negative">Loading...</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Monthly Revenue</div>
+            <div class="stat-value" id="revenue-amount">$0</div>
+            <div class="stat-change change-positive">Loading...</div>
+        </div>
+    </div>
+
+    <!-- Section 2: Recent Bookings -->
+    <div class="section-header">
+        <div>
+            <h2 class="section-title">Recent Service Requests</h2>
+            <p class="section-subtitle">Latest plumbing service appointments and status</p>
+        </div>
+    </div>
+
+    <div class="booking-list">
+        <div class="booking-header">
+            <div>Service Type</div>
+            <div>Customer</div>
+            <div>Appointment Date</div>
+            <div>Scheduled Time</div>
+            <div>Job Status</div>
+        </div>
+
+        <div id="bookings-container">
+            <div class="loading">Loading service requests...</div>
+        </div>
+    </div>
+
+    <!-- Section 3: Calendar & Upcoming Bookings -->
+    <div class="section-header">
+        <h2 class="section-title">Service Schedule</h2>
+        <p class="section-subtitle">Manage your plumbing appointments and availability</p>
+    </div>
+
+    <div class="calendar-section">
+        <div class="calendar-container">
+            <div class="calendar-header">
+                <h3 class="calendar-title" id="calendar-month-year">August 2023</h3>
+                <div class="calendar-nav">
+                    <select id="year-select" class="year-select" onchange="changeYear()">
+                        <!-- Years will be populated by JavaScript -->
+                    </select>
+                    <button onclick="previousMonth()">&lt;</button>
+                    <button onclick="nextMonth()">&gt;</button>
+                </div>
+            </div>
+
+            <div class="calendar-grid" id="calendar-grid">
+                <!-- Calendar will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="upcoming-bookings">
+            <h3 class="upcoming-header">Today's Appointments</h3>
+            <div id="upcoming-bookings-container">
+                <div class="loading">Loading today's schedule...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Section: Plumber Performance -->
+    <div class="section-header">
+        <h2 class="section-title">Team Performance</h2>
+        <p class="section-subtitle">Plumber efficiency and job completion metrics</p>
+    </div>
+
+    <div class="plumber-performance">
+        <div class="performance-grid" id="plumber-performance-container">
+            <div class="loading">Loading team performance data...</div>
+        </div>
+    </div>
+
+    <!-- Section 4: Service Statistics -->
+    <div class="section-header">
+        <h2 class="section-title">Service Analytics</h2>
+        <p class="section-subtitle">Most requested plumbing services and popularity</p>
+    </div>
+
+    <div class="service-stats" id="service-stats">
+        <div class="loading">Loading service analytics...</div>
+    </div>
+
+    <!-- New Section: Customer Feedback -->
+    <div class="section-header">
+        <h2 class="section-title">Customer Reviews</h2>
+        <p class="section-subtitle">Recent customer feedback and ratings</p>
+    </div>
+
+    <div class="customer-feedback">
+        <div class="feedback-grid" id="customer-feedback-container">
+            <div class="loading">Loading customer reviews...</div>
+        </div>
+    </div>
+
+    <!-- Section 5: Booking Timeline -->
+    <div class="booking-timeline">
+        <h3 class="timeline-header">Recent Service Activity</h3>
+        <div class="timeline-container" id="timeline-container">
+            <div class="loading">Loading recent activity...</div>
+        </div>
+    </div>
+
+    <!-- Section 6: Emergency Bookings -->
+    <div class="emergency-bookings">
+        <h3 class="emergency-header">
+            <span class="emergency-icon">⚠️</span>
+            Emergency Service Requests
+        </h3>
+        <div id="emergency-bookings-container">
+            <div class="loading">Checking for emergency requests...</div>
+        </div>
+    </div>
+
+    <!-- New Section: Service Details -->
+    <div class="section-header">
+        <h2 class="section-title">Service Details</h2>
+        <p class="section-subtitle">Comprehensive service information and metrics</p>
+    </div>
+
+    <div class="service-details">
+        <div class="details-grid" id="service-details-container">
+            <div class="loading">Loading service details...</div>
+        </div>
+    </div>
+
+    <!-- Section 7: Revenue Overview -->
+    <div class="revenue-overview">
+        <h3 class="revenue-header">Financial Overview</h3>
+        <div class="revenue-stats" id="revenue-stats">
+            <div class="loading">Loading financial data...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Booking Modal -->
+<div id="bookingModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Schedule Plumbing Service</h3>
+            <button class="close-modal" onclick="closeBookingModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="bookingForm">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="service_type">Service Type *</label>
+                        <select class="form-control" id="service_type" name="service_type" required>
+                            <option value="">Select a service</option>
+                            <option value="Drain Cleaning">Drain Cleaning</option>
+                            <option value="Pipe Repair">Pipe Repair</option>
+                            <option value="Leak Detection">Leak Detection</option>
+                            <option value="Fixture Installation">Fixture Installation</option>
+                            <option value="Water Heater Services">Water Heater Services</option>
+                            <option value="Bathroom Remodel">Bathroom Remodel</option>
+                            <option value="Sump Pump Installation">Sump Pump Installation</option>
+                            <option value="Emergency Repair">Emergency Repair</option>
+                            <option value="Water Line Repair">Water Line Repair</option>
+                            <option value="Sewer Line Cleaning">Sewer Line Cleaning</option>
+                            <option value="Gas Line Installation">Gas Line Installation</option>
+                            <option value="Water Filtration">Water Filtration System</option>
+                            <option value="Pipe Replacement">Pipe Replacement</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="priority">Service Priority</label>
+                        <select class="form-control" id="priority" name="priority">
+                            <option value="normal">Normal</option>
+                            <option value="high">High Priority</option>
+                            <option value="emergency">Emergency</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="customer_name">Customer Name *</label>
+                    <input type="text" class="form-control" id="customer_name" name="customer_name" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="customer_phone">Phone Number *</label>
+                        <input type="tel" class="form-control" id="customer_phone" name="customer_phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="customer_email">Email Address *</label>
+                        <input type="email" class="form-control" id="customer_email" name="customer_email" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="address">Service Address *</label>
+                    <textarea class="form-control" id="address" name="address" rows="3" required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="booking_date">Service Date *</label>
+                        <input type="date" class="form-control" id="booking_date" name="booking_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="booking_time">Service Time *</label>
+                        <input type="time" class="form-control" id="booking_time" name="booking_time" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="estimated_duration">Estimated Duration</label>
+                        <select class="form-control" id="estimated_duration" name="estimated_duration">
+                            <option value="1">1 hour</option>
+                            <option value="2">2 hours</option>
+                            <option value="3">3 hours</option>
+                            <option value="4">4 hours</option>
+                            <option value="5">5+ hours</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="assigned_plumber">Assign Plumber</label>
+                        <select class="form-control" id="assigned_plumber" name="assigned_plumber">
+                            <option value="">Auto-assign</option>
+                            <option value="John Plumbing">John Plumbing</option>
+                            <option value="Mike PipeMaster">Mike PipeMaster</option>
+                            <option value="Sarah FixIt">Sarah FixIt</option>
+                            <option value="David DrainPro">David DrainPro</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="description">Service Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="3"
+                        placeholder="Describe the plumbing issue or service required..."></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeBookingModal()">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="submitBooking()">Schedule Service</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Global variables
+    let currentBookings = [];
+    let currentDate = new Date();
+    let currentYear = currentDate.getFullYear();
+    let currentMonth = currentDate.getMonth();
+
+    // Enhanced sample data for new sections
+    const samplePlumberPerformance = [
+        { name: "John Plumbing", completed: 45, rating: 4.8, efficiency: 92 },
+        { name: "Mike PipeMaster", completed: 38, rating: 4.6, efficiency: 88 },
+        { name: "Sarah FixIt", completed: 52, rating: 4.9, efficiency: 95 },
+        { name: "David DrainPro", completed: 41, rating: 4.7, efficiency: 90 }
+    ];
+
+    const sampleCustomerFeedback = [
+        { name: "Robert Johnson", rating: 5, comment: "Excellent service! Fixed our leak quickly and professionally.", date: "2023-08-15" },
+        { name: "Maria Garcia", rating: 4, comment: "Good work but arrived 15 minutes late. Otherwise satisfied.", date: "2023-08-14" },
+        { name: "James Wilson", rating: 5, comment: "Outstanding emergency service at 2 AM! Saved us from major water damage.", date: "2023-08-13" },
+        { name: "Lisa Chen", rating: 5, comment: "Professional team, clean work, and reasonable pricing. Highly recommended!", date: "2023-08-12" }
+    ];
+
+    const sampleServiceDetails = [
+        { label: "Average Response Time", value: "2.3 hours" },
+        { label: "Same Day Service Rate", value: "87%" },
+        { label: "Customer Satisfaction", value: "94%" },
+        { label: "Repeat Customer Rate", value: "65%" },
+        { label: "Emergency Service Availability", value: "24/7" },
+        { label: "Average Job Completion Time", value: "2.8 hours" }
+    ];
+
+    // DOM Content Loaded
+    document.addEventListener('DOMContentLoaded', function () {
+        loadBookings();
+        initializeCalendar();
+        populateYearSelect();
+        renderPlumberPerformance();
+        renderCustomerFeedback();
+        renderServiceDetails();
+
+        // Set today's date as default in the form
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('booking_date').value = today;
+
+        // Set default time to next hour
+        const nextHour = new Date();
+        nextHour.setHours(nextHour.getHours() + 1);
+        document.getElementById('booking_time').value = nextHour.toTimeString().slice(0, 5);
+    });
+
+    // Modal Functions
+    function openBookingModal() {
+        const modal = document.getElementById('bookingModal');
+        modal.style.display = 'block';
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('booking_date').min = today;
+    }
+
+    function closeBookingModal() {
+        const modal = document.getElementById('bookingModal');
+        modal.style.display = 'none';
+        document.getElementById('bookingForm').reset();
+
+        // Reset to default values
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('booking_date').value = today;
+
+        const nextHour = new Date();
+        nextHour.setHours(nextHour.getHours() + 1);
+        document.getElementById('booking_time').value = nextHour.toTimeString().slice(0, 5);
+    }
+
+    // Booking Functions
+    async function submitBooking() {
+        const form = document.getElementById('bookingForm');
+
+        // Validate form
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const bookingData = {
+            service_type: document.getElementById('service_type').value,
+            customer_name: document.getElementById('customer_name').value,
+            customer_phone: document.getElementById('customer_phone').value,
+            customer_email: document.getElementById('customer_email').value,
+            address: document.getElementById('address').value,
+            booking_date: document.getElementById('booking_date').value,
+            booking_time: document.getElementById('booking_time').value,
+            description: document.getElementById('description').value,
+            priority: document.getElementById('priority').value,
+            estimated_duration: document.getElementById('estimated_duration').value,
+            assigned_plumber: document.getElementById('assigned_plumber').value,
+            emergency: document.getElementById('priority').value === 'emergency'
+        };
+
+        console.log('Submitting booking:', bookingData); // Debug log
+
+        try {
+            const response = await fetch('/bookings/api/bookings/create/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                },
+                body: JSON.stringify(bookingData)
+            });
+
+            const result = await response.json();
+            console.log('Server response:', result); // Debug log
+
+            if (result.success) {
+                closeBookingModal();
+                showNotification('Service scheduled successfully!', 'success');
+                loadBookings();
+                initializeCalendar();
+            } else {
+                showNotification('Error scheduling service: ' + result.error, 'error');
+            }
+        } catch (error) {
+            console.error('Network error:', error); // Debug log
+            showNotification('Network error: ' + error.message, 'error');
+        }
+    }
+
+    async function updateBookingStatus(bookingId, status) {
+        try {
+            const response = await fetch('/bookings/api/bookings/update-status/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                },
+                body: JSON.stringify({
+                    booking_id: bookingId,
+                    status: status
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                showNotification('Service status updated successfully!', 'success');
+                loadBookings();
+            } else {
+                showNotification('Error updating status: ' + result.error, 'error');
+            }
+        } catch (error) {
+            showNotification('Network error: ' + error.message, 'error');
+        }
+    }
+
+    async function loadBookings() {
+        try {
+            console.log('Loading bookings...'); // Debug log
+            const response = await fetch('/bookings/api/bookings/');
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const result = await response.json();
+            console.log('Bookings loaded:', result); // Debug log
+
+            if (result.success) {
+                currentBookings = result.bookings;
+                renderBookings(currentBookings);
+                updateStatistics(currentBookings);
+                renderUpcomingBookings(currentBookings);
+                renderServiceStats(currentBookings);
+                renderTimeline(currentBookings);
+                renderEmergencyBookings(currentBookings);
+                renderRevenueStats(currentBookings);
+            } else {
+                showNotification('Error loading bookings: ' + result.error, 'error');
+            }
+        } catch (error) {
+            console.error('Error loading bookings:', error); // Debug log
+            showNotification('Error loading bookings: ' + error.message, 'error');
+
+            // Show empty state if API fails
+            const container = document.getElementById('bookings-container');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">⚠️</div>
+                    <h3>Unable to Load Service Requests</h3>
+                    <p>Please check your connection and try again.</p>
+                </div>
+            `;
+        }
+    }
+
+    function renderBookings(bookings) {
+        const container = document.getElementById('bookings-container');
+        if (!bookings || bookings.length === 0) {
+            container.innerHTML = '<div class="empty-state">No service requests scheduled yet.</div>';
+            return;
+        }
+
+        let html = '';
+        bookings.forEach(booking => {
+            const bookingDate = booking.booking_date ? new Date(booking.booking_date).toLocaleDateString() : 'N/A';
+            const statusClass = `status-${booking.status || 'pending'}`;
+
+            html += `
+            <div class="booking-item">
+                <div class="booking-service">${booking.service_type}</div>
+                <div class="booking-customer">${booking.customer_name}</div>
+                <div class="booking-date">${bookingDate}</div>
+                <div class="booking-time">${booking.booking_time || 'N/A'}</div>
+                <div class="booking-status ${statusClass}">
+                    ${booking.status || 'pending'}
+                </div>
+            </div>
+        `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    // New rendering functions for enhanced sections
+    function renderPlumberPerformance() {
+        const container = document.getElementById('plumber-performance-container');
+        if (!container) return;
+
+        let html = '';
+        samplePlumberPerformance.forEach(plumber => {
+            html += `
+                <div class="performance-card">
+                    <div class="plumber-name">${plumber.name}</div>
+                    <div class="performance-stats">
+                        <div class="performance-stat">
+                            <div class="performance-value">${plumber.completed}</div>
+                            <div class="performance-label">Jobs Done</div>
+                        </div>
+                        <div class="performance-stat">
+                            <div class="performance-value">${plumber.rating}/5</div>
+                            <div class="performance-label">Rating</div>
+                        </div>
+                        <div class="performance-stat">
+                            <div class="performance-value">${plumber.efficiency}%</div>
+                            <div class="performance-label">Efficiency</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function renderCustomerFeedback() {
+        const container = document.getElementById('customer-feedback-container');
+        if (!container) return;
+
+        let html = '';
+        sampleCustomerFeedback.forEach(feedback => {
+            const stars = '★'.repeat(feedback.rating) + '☆'.repeat(5 - feedback.rating);
+            html += `
+                <div class="feedback-card">
+                    <div class="customer-name">${feedback.name}</div>
+                    <div class="feedback-rating">${stars}</div>
+                    <div class="feedback-comment">"${feedback.comment}"</div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function renderServiceDetails() {
+        const container = document.getElementById('service-details-container');
+        if (!container) return;
+
+        let html = '';
+        sampleServiceDetails.forEach(detail => {
+            html += `
+                <div class="detail-item">
+                    <span class="detail-label">${detail.label}</span>
+                    <span class="detail-value">${detail.value}</span>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    // Calendar Functions
+    function initializeCalendar() {
+        renderCalendar(currentYear, currentMonth);
+    }
+
+    function populateYearSelect() {
+        const select = document.getElementById('year-select');
+        if (!select) return;
+
+        const currentYear = new Date().getFullYear();
+
+        // Clear existing options
+        select.innerHTML = '';
+
+        for (let year = currentYear - 1; year <= currentYear + 5; year++) {
+            const option = document.createElement('option');
+            option.value = year;
+            option.textContent = year;
+            option.selected = year === currentYear;
+            select.appendChild(option);
+        }
+    }
+
+    function changeYear() {
+        const select = document.getElementById('year-select');
+        if (!select) return;
+
+        currentYear = parseInt(select.value);
+        renderCalendar(currentYear, currentMonth);
+    }
+
+    function previousMonth() {
+        currentMonth--;
+        if (currentMonth < 0) {
+            currentMonth = 11;
+            currentYear--;
+        }
+        renderCalendar(currentYear, currentMonth);
+    }
+
+    function nextMonth() {
+        currentMonth++;
+        if (currentMonth > 11) {
+            currentMonth = 0;
+            currentYear++;
+        }
+        renderCalendar(currentYear, currentMonth);
+    }
+
+    function renderCalendar(year, month) {
+        const calendarGrid = document.getElementById('calendar-grid');
+        const monthYear = document.getElementById('calendar-month-year');
+
+        if (!calendarGrid || !monthYear) return;
+
+        // Set month-year title
+        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'];
+        monthYear.textContent = `${monthNames[month]} ${year}`;
+
+        // Get first day of month and number of days
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        // Get bookings for this month
+        const monthBookings = currentBookings.filter(booking => {
+            if (!booking.booking_date) return false;
+            const bookingDate = new Date(booking.booking_date);
+            return bookingDate.getFullYear() === year && bookingDate.getMonth() === month;
+        });
+
+        let html = '';
+
+        // Day headers
+        const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        dayNames.forEach(day => {
+            html += `<div class="calendar-day">${day}</div>`;
+        });
+
+        // Empty cells for days before first day of month
+        for (let i = 0; i < firstDay; i++) {
+            html += `<div class="calendar-date"></div>`;
+        }
+
+        // Date cells
+        const today = new Date();
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const dayBookings = monthBookings.filter(booking => booking.booking_date === dateStr);
+            const isToday = today.getDate() === day && today.getMonth() === month && today.getFullYear() === year;
+
+            let className = 'calendar-date';
+            if (isToday) className += ' today';
+            if (dayBookings.length > 0) className += ' has-booking';
+
+            html += `<div class="${className}" title="${dayBookings.length} service(s) on this day">${day}</div>`;
+        }
+
+        calendarGrid.innerHTML = html;
+    }
+
+    // Statistics and rendering functions
+    function updateStatistics(bookings) {
+        if (!bookings) return;
+
+        const total = bookings.length;
+        const completed = bookings.filter(b => b.status === 'completed').length;
+        const pending = bookings.filter(b => b.status === 'pending').length;
+
+        // Enhanced revenue calculation with realistic plumbing service pricing
+        const revenue = bookings.filter(b => b.status === 'completed').reduce((sum, booking) => {
+            const servicePricing = {
+                'Drain Cleaning': 150,
+                'Pipe Repair': 285,
+                'Leak Detection': 120,
+                'Fixture Installation': 320,
+                'Water Heater Services': 450,
+                'Bathroom Remodel': 1250,
+                'Sump Pump Installation': 680,
+                'Emergency Repair': 395,
+                'Water Line Repair': 575,
+                'Sewer Line Cleaning': 280,
+                'Gas Line Installation': 890,
+                'Water Filtration': 420,
+                'Pipe Replacement': 750
+            };
+            return sum + (servicePricing[booking.service_type] || 250);
+        }, 0);
+
+        document.getElementById('total-bookings').textContent = total;
+        document.getElementById('completed-bookings').textContent = completed;
+        document.getElementById('pending-bookings').textContent = pending;
+        document.getElementById('revenue-amount').textContent = `$${revenue.toLocaleString()}`;
+
+        // Update change indicators
+        document.querySelectorAll('.stat-change').forEach(element => {
+            element.textContent = 'Updated just now';
+        });
+    }
+
+    function renderUpcomingBookings(bookings) {
+        const container = document.getElementById('upcoming-bookings-container');
+        if (!container) return;
+
+        const today = new Date().toISOString().split('T')[0];
+
+        const upcoming = bookings
+            .filter(booking => booking.booking_date >= today && booking.status !== 'cancelled')
+            .sort((a, b) => new Date(a.booking_date) - new Date(b.booking_date))
+            .slice(0, 5);
+
+        if (upcoming.length === 0) {
+            container.innerHTML = '<div class="empty-state">No appointments scheduled for today</div>';
+            return;
+        }
+
+        let html = '';
+        upcoming.forEach(booking => {
+            const date = new Date(booking.booking_date);
+            const formattedDate = date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric'
+            });
+
+            html += `
+                <div class="upcoming-item">
+                    <div class="upcoming-service">${booking.service_type} - ${booking.customer_name}</div>
+                    <div class="upcoming-details">
+                        <span>${formattedDate}</span>
+                        <span>${booking.booking_time}</span>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function renderServiceStats(bookings) {
+        const container = document.getElementById('service-stats');
+        if (!container) return;
+
+        const serviceCounts = {};
+
+        bookings.forEach(booking => {
+            serviceCounts[booking.service_type] = (serviceCounts[booking.service_type] || 0) + 1;
+        });
+
+        const services = Object.entries(serviceCounts)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 6);
+
+        if (services.length === 0) {
+            container.innerHTML = '<div class="empty-state">No service data available</div>';
+            return;
+        }
+
+        let html = '';
+        services.forEach(([service, count]) => {
+            html += `
+                <div class="service-stat">
+                    <div class="service-name">${service}</div>
+                    <div class="service-count">${count}</div>
+                    <div class="stat-label">services booked</div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function renderTimeline(bookings) {
+        const container = document.getElementById('timeline-container');
+        if (!container) return;
+
+        const recent = bookings
+            .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+            .slice(0, 5);
+
+        if (recent.length === 0) {
+            container.innerHTML = '<div class="empty-state">No recent service activity</div>';
+            return;
+        }
+
+        let html = '';
+        recent.forEach(booking => {
+            const date = new Date(booking.created_at);
+            const formattedDate = date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            html += `
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-date">${formattedDate}</div>
+                    <div class="timeline-content">${booking.service_type} - ${booking.customer_name} (${booking.status})</div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function renderEmergencyBookings(bookings) {
+        const container = document.getElementById('emergency-bookings-container');
+        if (!container) return;
+
+        const emergencies = bookings.filter(booking =>
+            booking.priority === 'emergency' && booking.status === 'pending'
+        );
+
+        if (emergencies.length === 0) {
+            container.innerHTML = '<div class="empty-state">No emergency service requests at this time</div>';
+            return;
+        }
+
+        let html = '';
+        emergencies.forEach(booking => {
+            html += `
+                <div class="emergency-item">
+                    <div class="emergency-service">${booking.service_type} - ${booking.customer_name}</div>
+                    <div class="emergency-details">
+                        <span>${booking.address ? booking.address.split(',')[0] : 'Address not specified'}</span>
+                        <span>URGENT - Response Required</span>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function renderRevenueStats(bookings) {
+        const container = document.getElementById('revenue-stats');
+        if (!container) return;
+
+        const thisMonth = new Date().getMonth();
+        const thisYear = new Date().getFullYear();
+
+        const monthlyRevenue = bookings
+            .filter(booking => booking.status === 'completed')
+            .reduce((acc, booking) => {
+                const date = new Date(booking.booking_date);
+                const monthYear = `${date.getFullYear()}-${date.getMonth()}`;
+                
+                const servicePricing = {
+                    'Drain Cleaning': 150,
+                    'Pipe Repair': 285,
+                    'Leak Detection': 120,
+                    'Fixture Installation': 320,
+                    'Water Heater Services': 450,
+                    'Bathroom Remodel': 1250,
+                    'Sump Pump Installation': 680,
+                    'Emergency Repair': 395,
+                    'Water Line Repair': 575,
+                    'Sewer Line Cleaning': 280,
+                    'Gas Line Installation': 890,
+                    'Water Filtration': 420,
+                    'Pipe Replacement': 750
+                };
+                
+                acc[monthYear] = (acc[monthYear] || 0) + (servicePricing[booking.service_type] || 250);
+                return acc;
+            }, {});
+
+        const currentMonthRevenue = monthlyRevenue[`${thisYear}-${thisMonth}`] || 0;
+        const lastMonthRevenue = monthlyRevenue[`${thisYear}-${thisMonth - 1}`] || 0;
+
+        const completedBookings = bookings.filter(b => b.status === 'completed');
+        const avgPerBooking = completedBookings.length > 0
+            ? Math.round(completedBookings.reduce((sum, booking) => {
+                const servicePricing = {
+                    'Drain Cleaning': 150,
+                    'Pipe Repair': 285,
+                    'Leak Detection': 120,
+                    'Fixture Installation': 320,
+                    'Water Heater Services': 450,
+                    'Bathroom Remodel': 1250,
+                    'Sump Pump Installation': 680,
+                    'Emergency Repair': 395,
+                    'Water Line Repair': 575,
+                    'Sewer Line Cleaning': 280,
+                    'Gas Line Installation': 890,
+                    'Water Filtration': 420,
+                    'Pipe Replacement': 750
+                };
+                return sum + (servicePricing[booking.service_type] || 250);
+            }, 0) / completedBookings.length)
+            : 0;
+
+        container.innerHTML = `
+            <div class="revenue-stat">
+                <div class="revenue-label">Current Month Revenue</div>
+                <div class="revenue-value">$${currentMonthRevenue.toLocaleString()}</div>
+                <div class="stat-change ${currentMonthRevenue >= lastMonthRevenue ? 'change-positive' : 'change-negative'}">
+                    ${lastMonthRevenue > 0 ? Math.round(((currentMonthRevenue - lastMonthRevenue) / lastMonthRevenue) * 100) : 0}% from last month
+                </div>
+            </div>
+            
+            <div class="revenue-stat">
+                <div class="revenue-label">Last Month Revenue</div>
+                <div class="revenue-value">$${lastMonthRevenue.toLocaleString()}</div>
+            </div>
+            
+            <div class="revenue-stat">
+                <div class="revenue-label">Average Service Revenue</div>
+                <div class="revenue-value">$${avgPerBooking.toLocaleString()}</div>
+            </div>
+        `;
+    }
+
+    // Utility Functions
+    function getCSRFToken() {
+        // Try multiple ways to get CSRF token
+        let csrfToken = '';
+
+        // Method 1: From hidden input field
+        const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (csrfInput) {
+            csrfToken = csrfInput.value;
+        }
+
+        // Method 2: From cookie
+        if (!csrfToken) {
+            const cookieValue = document.cookie
+                .split('; ')
+                .find(row => row.startsWith('csrftoken='))
+                ?.split('=')[1];
+            if (cookieValue) {
+                csrfToken = cookieValue;
+            }
+        }
+
+        // Method 3: From meta tag
+        if (!csrfToken) {
+            const metaTag = document.querySelector('meta[name="csrf-token"]');
+            if (metaTag) {
+                csrfToken = metaTag.getAttribute('content');
+            }
+        }
+
+        if (!csrfToken) {
+            console.warn('CSRF token not found!');
+        }
+
+        return csrfToken;
+    }
+
+    function showNotification(message, type) {
+        // Enhanced notification implementation
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            z-index: 10000;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: ${type === 'success' ? '#10b981' : '#ef4444'};
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-width: 300px;
+        `;
+        notification.textContent = message;
+
+        document.body.appendChild(notification);
+
+        // Auto-remove after 4 seconds
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            notification.style.transform = 'translateX(100px)';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }, 4000);
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function (event) {
+        const modal = document.getElementById('bookingModal');
+        if (event.target === modal) {
+            closeBookingModal();
+        }
+    }
+
+    // Handle escape key to close modal
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeBookingModal();
+        }
+    });
+
+    // Enhanced error handling for API calls
+    window.addEventListener('error', function (e) {
+        console.error('Global error:', e.error);
+        showNotification('An unexpected error occurred', 'error');
+    });
+
+    // Handle page visibility changes
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) {
+            // Refresh data when page becomes visible
+            loadBookings();
+        }
+    });
+</script>
+{% endblock %}

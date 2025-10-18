@@ -1,0 +1,2128 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --bg: #0f1724;
+        --panel: #0b1220;
+        --muted: #9aa4b2;
+        --accent: #00c2a8;
+        --accent-2: #5b7fff;
+        --glass: rgba(255, 255, 255, 0.04);
+        --text-primary: #e6eef6;
+        --text-secondary: #94a3b8;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --info: #3b82f6;
+        --border-radius: 12px;
+        --transition: all 0.3s ease;
+        --header-height: 70px;
+        --purple: #8B5CF6;
+        --pink: #EC4899;
+        --cyan: #06B6D4;
+    }
+
+    /* Light Theme */
+    [data-theme="light"] {
+        --bg: #f8fafc;
+        --panel: #ffffff;
+        --muted: #64748b;
+        --text-primary: #1e293b;
+        --text-secondary: #475569;
+        --glass: rgba(0, 0, 0, 0.04);
+    }
+
+    /* Water Theme */
+    [data-theme="water"] {
+        --bg: #0a2e36;
+        --panel: #083038;
+        --accent: #27fbdf;
+        --accent-2: #14ccb6;
+        --text-primary: #e6eef6;
+        --text-secondary: #8fbbbd;
+    }
+
+    /* Military Theme */
+    [data-theme="military"] {
+        --bg: #2d4a2d;
+        --panel: #223622;
+        --accent: #9eb467;
+        --accent-2: #7d8c4a;
+        --text-primary: #e6eef6;
+        --text-secondary: #a8b89a;
+    }
+
+    .vendors-container {
+        padding: 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--glass);
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .header-content {
+        flex: 1;
+        min-width: 300px;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        color: var(--text-primary);
+        margin-bottom: 5px;
+    }
+
+    .section-subtitle {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+
+    .add-vendor-btn {
+        background: var(--accent);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 30px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .add-vendor-btn:hover {
+        background: var(--accent-2);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 194, 168, 0.3);
+    }
+
+    /* Vendor Stats */
+    .vendor-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 25px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-icon {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        color: var(--accent);
+    }
+
+    .stat-value {
+        font-size: 2.2rem;
+        font-weight: bold;
+        color: var(--text-primary);
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    /* Vendor Directory */
+    .vendor-directory {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .directory-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .search-box {
+        position: relative;
+        flex: 1;
+        min-width: 250px;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 12px 15px 12px 45px;
+        background: var(--glass);
+        border: 1px solid var(--glass);
+        border-radius: 30px;
+        color: var(--text-primary);
+        transition: var(--transition);
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(0, 194, 168, 0.1);
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-secondary);
+    }
+
+    .filter-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 10px 20px;
+        background: var(--glass);
+        border: none;
+        border-radius: 30px;
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: var(--transition);
+        font-size: 0.9rem;
+    }
+
+    .filter-btn.active {
+        background: var(--accent);
+        color: white;
+    }
+
+    .vendor-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+    }
+
+    .vendor-card {
+        background: var(--glass);
+        border-radius: var(--border-radius);
+        padding: 25px;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .vendor-card:hover {
+        background: rgba(255, 255, 255, 0.05);
+        transform: translateY(-3px);
+    }
+
+    .vendor-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .vendor-logo {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        background: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-size: 1.5rem;
+        color: white;
+        font-weight: bold;
+    }
+
+    .vendor-info {
+        flex: 1;
+    }
+
+    .vendor-name {
+        color: var(--text-primary);
+        margin-bottom: 5px;
+        font-weight: 500;
+    }
+
+    .vendor-category {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+    }
+
+    .vendor-rating {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .rating-stars {
+        color: var(--warning);
+        margin-right: 8px;
+    }
+
+    .rating-value {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .vendor-details {
+        margin-bottom: 20px;
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--glass);
+        font-size: 0.9rem;
+    }
+
+    .detail-item:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        color: var(--text-secondary);
+    }
+
+    .detail-value {
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+
+    .vendor-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .vendor-btn {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition);
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+    .btn-primary {
+        background: var(--accent);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--accent-2);
+    }
+
+    .btn-secondary {
+        background: var(--glass);
+        color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Place order modal */
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(5px);
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal-content {
+        background: var(--panel);
+        padding: 25px;
+        border-radius: var(--border-radius);
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        color: var(--text-primary);
+    }
+
+    .modal-title {
+        margin-bottom: 15px;
+        color: var(--accent);
+    }
+
+    .modal-content label {
+        display: block;
+        margin-top: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .modal-content input,
+    .modal-content textarea {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border: 1px solid var(--glass);
+        border-radius: var(--border-radius);
+        background: var(--bg);
+        color: var(--text-primary);
+        outline: none;
+        transition: var(--transition);
+    }
+
+    .modal-content input:focus,
+    .modal-content textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 5px var(--accent);
+    }
+
+    .modal-content button {
+        margin-top: 20px;
+        width: 100%;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 12px;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .modal-content button:hover {
+        background: var(--accent-2);
+    }
+
+    /* New Vendor Modal */
+    .vendor-modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(5px);
+        justify-content: center;
+        align-items: center;
+        overflow-y: auto;
+        padding: 20px;
+    }
+
+    .vendor-modal-content {
+        background: var(--panel);
+        padding: 25px;
+        border-radius: var(--border-radius);
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        color: var(--text-primary);
+        position: relative;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .vendor-modal-title {
+        margin-bottom: 15px;
+        color: var(--accent);
+    }
+
+    .vendor-modal-content label {
+        display: block;
+        margin-top: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .vendor-modal-content input,
+    .vendor-modal-content textarea {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border: 1px solid var(--glass);
+        border-radius: var(--border-radius);
+        background: var(--bg);
+        color: var(--text-primary);
+        outline: none;
+        transition: var(--transition);
+    }
+
+    .vendor-modal-content input:focus,
+    .vendor-modal-content textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 5px var(--accent);
+    }
+
+    .vendor-modal-content button {
+        margin-top: 20px;
+        width: 100%;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 12px;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .vendor-modal-content button:hover {
+        background: var(--accent-2);
+    }
+
+    .close {
+        float: right;
+        font-size: 22px;
+        font-weight: bold;
+        cursor: pointer;
+        color: var(--text-secondary);
+    }
+
+    /* Top Suppliers */
+    .top-suppliers {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .suppliers-header {
+        margin-bottom: 20px;
+        color: var(--text-primary);
+    }
+
+    .suppliers-list {
+        list-style: none;
+    }
+
+    .supplier-item {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        border-bottom: 1px solid var(--glass);
+        transition: var(--transition);
+    }
+
+    .supplier-item:last-child {
+        border-bottom: none;
+    }
+
+    .supplier-item:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .supplier-rank {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--glass);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-weight: bold;
+        color: var(--text-primary);
+    }
+
+    .supplier-rank.top-1 {
+        background: linear-gradient(135deg, #FFD700, #FFA500);
+        color: #000;
+    }
+
+    .supplier-rank.top-2 {
+        background: linear-gradient(135deg, #C0C0C0, #A9A9A9);
+        color: #000;
+    }
+
+    .supplier-rank.top-3 {
+        background: linear-gradient(135deg, #CD7F32, #8C6B46);
+        color: #000;
+    }
+
+    .supplier-info {
+        flex: 1;
+    }
+
+    .supplier-name {
+        color: var(--text-primary);
+        margin-bottom: 5px;
+        font-weight: 500;
+    }
+
+    .supplier-specialty {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+    }
+
+    .supplier-stats {
+        display: flex;
+        gap: 15px;
+    }
+
+    .supplier-stat {
+        text-align: center;
+    }
+
+    .stat-number {
+        font-weight: bold;
+        color: var(--text-primary);
+        font-size: 1.1rem;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+    }
+
+    /* Order History */
+    .order-history {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .order-header {
+        margin-bottom: 20px;
+        color: var(--text-primary);
+    }
+
+    .order-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .order-table th,
+    .order-table td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid var(--glass);
+    }
+
+    .order-table th {
+        color: var(--text-primary);
+        font-weight: 600;
+        background: var(--glass);
+    }
+
+    .order-table td {
+        color: var(--text-secondary);
+    }
+
+    .order-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .order-status {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        display: inline-block;
+    }
+
+    .status-delivered {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--success);
+    }
+
+    .status-pending {
+        background: rgba(245, 158, 11, 0.15);
+        color: var(--warning);
+    }
+
+    .status-processing {
+        background: rgba(59, 130, 246, 0.15);
+        color: var(--info);
+    }
+
+    .status-cancelled {
+        background: rgba(239, 68, 68, 0.15);
+        color: var(--danger);
+    }
+
+    /* Materials Inventory */
+    .materials-inventory {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .inventory-header {
+        margin-bottom: 20px;
+        color: var(--text-primary);
+    }
+
+    .inventory-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .inventory-item {
+        background: var(--glass);
+        border-radius: 8px;
+        padding: 20px;
+        transition: var(--transition);
+    }
+
+    .inventory-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .inventory-name {
+        color: var(--text-primary);
+        margin-bottom: 10px;
+        font-weight: 500;
+    }
+
+    .inventory-details {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+    .inventory-stock {
+        font-size: 1.4rem;
+        font-weight: bold;
+        color: var(--accent);
+    }
+
+    .inventory-supplier {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+    }
+
+    .inventory-bar {
+        height: 8px;
+        background: var(--glass);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 10px;
+    }
+
+    .inventory-progress {
+        height: 100%;
+        border-radius: 4px;
+        background: var(--accent);
+    }
+
+    .inventory-info {
+        display: flex;
+        justify-content: space-between;
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+    }
+
+    /* Vendor Performance */
+    .vendor-performance {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .performance-header {
+        margin-bottom: 20px;
+        color: var(--text-primary);
+    }
+
+    .performance-metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .metric-item {
+        background: var(--glass);
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        transition: var(--transition);
+    }
+
+    .metric-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .metric-value {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: var(--accent);
+        margin-bottom: 5px;
+    }
+
+    .metric-label {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .performance-chart {
+        height: 250px;
+        background: var(--glass);
+        border-radius: var(--border-radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        font-style: italic;
+    }
+
+    /* Vendor FAQ */
+    .vendor-faq {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .faq-header {
+        margin-bottom: 20px;
+        color: var(--text-primary);
+    }
+
+    .faq-list {
+        list-style: none;
+    }
+
+    .faq-item {
+        margin-bottom: 15px;
+        border-bottom: 1px solid var(--glass);
+        padding-bottom: 15px;
+    }
+
+    .faq-item:last-child {
+        margin-bottom: 0;
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .faq-question {
+        color: var(--text-primary);
+        font-weight: 500;
+        margin-bottom: 10px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .faq-answer {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        padding-top: 10px;
+        display: none;
+    }
+
+    .faq-item.active .faq-answer {
+        display: block;
+    }
+
+    .faq-item .faq-question span:last-child {
+        font-size: 1.2rem;
+        font-weight: bold;
+        transition: transform 0.3s;
+    }
+
+    .faq-item.active .faq-question span:last-child {
+        content: "-";
+        transform: rotate(180deg);
+    }
+
+    /* Add Vendor CTA */
+    .add-vendor-cta {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        border-radius: var(--border-radius);
+        padding: 40px;
+        text-align: center;
+        color: white;
+    }
+
+    .cta-title {
+        font-size: 1.8rem;
+        margin-bottom: 15px;
+        font-weight: bold;
+    }
+
+    .cta-description {
+        font-size: 1.1rem;
+        margin-bottom: 25px;
+        opacity: 0.9;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .cta-button {
+        display: inline-block;
+        background: white;
+        color: var(--accent);
+        padding: 15px 30px;
+        border-radius: 30px;
+        font-weight: bold;
+        text-decoration: none;
+        transition: var(--transition);
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+    .cta-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* New Sections */
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .action-card {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        text-align: center;
+        transition: var(--transition);
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .action-card:hover {
+        transform: translateY(-3px);
+        background: var(--glass);
+    }
+
+    .action-icon {
+        font-size: 2rem;
+        margin-bottom: 10px;
+        color: var(--accent);
+    }
+
+    .action-text {
+        color: var(--text-primary);
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    .vendor-categories {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .category-card {
+        background: var(--glass);
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        transition: var(--transition);
+        cursor: pointer;
+    }
+
+    .category-card:hover {
+        background: rgba(255, 255, 255, 0.05);
+        transform: translateY(-3px);
+    }
+
+    .category-icon {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        color: var(--accent);
+    }
+
+    .category-name {
+        color: var(--text-primary);
+        font-weight: 500;
+        margin-bottom: 5px;
+    }
+
+    .category-count {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+        .vendor-grid {
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        }
+        
+        .categories-grid {
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        }
+    }
+
+    @media (max-width: 1024px) {
+        .vendor-grid {
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        }
+
+        .inventory-grid {
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        }
+        
+        .performance-metrics {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .vendors-container {
+            padding: 15px;
+        }
+        
+        .vendor-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .vendor-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .directory-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .search-box {
+            min-width: 100%;
+        }
+
+        .filter-group {
+            justify-content: center;
+        }
+
+        .inventory-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .performance-metrics {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .order-table {
+            display: block;
+            overflow-x: auto;
+        }
+
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .add-vendor-btn {
+            align-self: stretch;
+            justify-content: center;
+        }
+        
+        .supplier-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        
+        .supplier-stats {
+            width: 100%;
+            justify-content: space-between;
+        }
+        
+        .quick-actions {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .categories-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .vendor-modal-content {
+            width: 95%;
+            padding: 15px;
+        }
+        
+        .modal-content {
+            width: 95%;
+            padding: 15px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .vendor-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-group {
+            flex-direction: column;
+        }
+
+        .filter-btn {
+            width: 100%;
+        }
+
+        .vendor-actions {
+            flex-direction: column;
+        }
+
+        .performance-metrics {
+            grid-template-columns: 1fr;
+        }
+
+        .supplier-stats {
+            flex-wrap: wrap;
+        }
+
+        .supplier-stat {
+            flex: 1;
+            min-width: 50%;
+        }
+        
+        .quick-actions {
+            grid-template-columns: 1fr;
+        }
+        
+        .categories-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .stat-card {
+            padding: 20px;
+        }
+        
+        .vendor-card {
+            padding: 20px;
+        }
+        
+        .vendor-directory,
+        .top-suppliers,
+        .order-history,
+        .materials-inventory,
+        .vendor-performance,
+        .vendor-faq,
+        .vendor-categories {
+            padding: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+        }
+        
+        .add-vendor-cta {
+            padding: 30px 20px;
+        }
+        
+        .cta-title {
+            font-size: 1.5rem;
+        }
+        
+        .cta-description {
+            font-size: 1rem;
+        }
+    }
+    
+    @media (max-width: 360px) {
+        .vendors-container {
+            padding: 10px;
+        }
+        
+        .vendor-stats {
+            gap: 15px;
+        }
+        
+        .vendor-grid {
+            gap: 15px;
+        }
+        
+        .vendor-header {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .vendor-logo {
+            margin-right: 0;
+            margin-bottom: 10px;
+        }
+        
+        .vendor-details .detail-item {
+            flex-direction: column;
+            gap: 5px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'home' %}">Home</a> / Vendors
+{% endblock %}
+
+{% block content %}
+<div class="vendors-container">
+    <!-- Section 1: Vendor Statistics -->
+    <div class="section-header">
+        <div class="header-content">
+            <h2 class="section-title">Vendor Management</h2>
+            <p class="section-subtitle">Manage your plumbing suppliers and material providers</p>
+        </div>
+        <button id="addVendorBtn" class="add-vendor-btn">
+            <span>+</span> Add Vendors
+        </button>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <div class="action-card">
+            <div class="action-icon">📞</div>
+            <div class="action-text">Contact Support</div>
+        </div>
+        <div class="action-card">
+            <div class="action-icon">📊</div>
+            <div class="action-text">View Reports</div>
+        </div>
+        <div class="action-card">
+            <div class="action-icon">🔄</div>
+            <div class="action-text">Update Inventory</div>
+        </div>
+        <div class="action-card">
+            <div class="action-icon">📋</div>
+            <div class="action-text">Manage Orders</div>
+        </div>
+        <div class="action-card">
+            <div class="action-icon">⭐</div>
+            <div class="action-text">Rate Vendors</div>
+        </div>
+        <div class="action-card">
+            <div class="action-icon">🔔</div>
+            <div class="action-text">Notifications</div>
+        </div>
+    </div>
+
+    <!-- Vendor Modal -->
+    <div id="vendorModal" class="vendor-modal">
+        <div class="vendor-modal-content">
+            <span class="close">&times;</span>
+            <h2 class="vendor-modal-title">Add Vendor</h2>
+            <form id="vendorForm">
+                <label>Vendor Name</label>
+                <input type="text" name="vendor" placeholder="Vendor Name" required>
+
+                <label>Contact Person</label>
+                <input type="text" name="name" placeholder="Contact Person" required>
+
+                <label>Email</label>
+                <input type="email" name="email" placeholder="Email" required>
+
+                <label>Phone</label>
+                <input type="text" name="phone" placeholder="Phone" required>
+
+                <label>Address</label>
+                <input type="text" name="address" placeholder="Address" required>
+
+                <label>Products</label>
+                <input type="text" name="product" placeholder="Products" required>
+
+                <label>Minimum Order Quantity</label>
+                <input type="number" name="quantity" placeholder="Quantity" required>
+
+                <button type="submit">Save Vendor</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="vendor-stats">
+        <div class="stat-card">
+            <div class="stat-icon">🏢</div>
+            <div class="stat-value">24</div>
+            <div class="stat-label">Active Vendors</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-value">142</div>
+            <div class="stat-label">Total Orders</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value">$18,650</div>
+            <div class="stat-label">Monthly Spending</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-value">4.8/5</div>
+            <div class="stat-label">Avg. Rating</div>
+        </div>
+    </div>
+
+    <!-- Vendor Categories -->
+    <div class="vendor-categories">
+        <h3 class="section-title">Vendor Categories</h3>
+        <div class="categories-grid">
+            <div class="category-card">
+                <div class="category-icon">🔧</div>
+                <div class="category-name">Tools & Equipment</div>
+                <div class="category-count">8 Vendors</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🚰</div>
+                <div class="category-name">Pipes & Fittings</div>
+                <div class="category-count">12 Vendors</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🚿</div>
+                <div class="category-name">Fixtures</div>
+                <div class="category-count">6 Vendors</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🧪</div>
+                <div class="category-name">Chemicals</div>
+                <div class="category-count">4 Vendors</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🔩</div>
+                <div class="category-name">Hardware</div>
+                <div class="category-count">7 Vendors</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🛠️</div>
+                <div class="category-name">Repair Parts</div>
+                <div class="category-count">9 Vendors</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: Vendor Directory -->
+    <div class="vendor-directory">
+        <div class="directory-header">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" placeholder="Search vendors...">
+            </div>
+
+            <div class="filter-group">
+                <button class="filter-btn active">All</button>
+                <button class="filter-btn">Pipes & Fittings</button>
+                <button class="filter-btn">Tools & Equipment</button>
+                <button class="filter-btn">Fixtures</button>
+                <button class="filter-btn">Chemicals</button>
+            </div>
+        </div>
+
+        <!-- Vendor Grid -->
+        <div class="vendor-grid">
+            <!-- Vendor 1 -->
+            <div class="vendor-card">
+                <div class="vendor-header">
+                    <div class="vendor-logo">PF</div>
+                    <div class="vendor-info">
+                        <h3 class="vendor-name">PipeFitters Supply Co.</h3>
+                        <div class="vendor-category">Pipes & Fittings</div>
+                    </div>
+                </div>
+                <div class="vendor-rating">
+                    <span class="rating-stars">★★★★★</span>
+                    <span class="rating-value">4.9 (128 reviews)</span>
+                </div>
+                <div class="vendor-details">
+                    <div class="detail-item"><span class="detail-label">Delivery Time</span><span
+                            class="detail-value">24-48 hours</span></div>
+                    <div class="detail-item"><span class="detail-label">Minimum Order</span><span
+                            class="detail-value">$250</span></div>
+                    <div class="detail-item"><span class="detail-label">Quality Rating</span><span
+                            class="detail-value">9.8/10</span></div>
+                </div>
+                <div class="vendor-actions">
+                    <button class="vendor-btn btn-primary place-order-btn" data-vendor="PipeFitters Supply Co.">Place
+                        Order</button>
+                    <a href="https://wa.me/{{ vendor.phone }}?text=Hello%20{{ vendor.vendor_name }}%2C%20I%20am%20interested%20in%20your%20services."
+                        target="_blank" class="vendor-btn btn-secondary">
+                        Contact
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- Vendor 2 -->
+            <div class="vendor-card">
+                <div class="vendor-header">
+                    <div class="vendor-logo">TT</div>
+                    <div class="vendor-info">
+                        <h3 class="vendor-name">ToolTech Equipment</h3>
+                        <div class="vendor-category">Tools & Equipment</div>
+                    </div>
+                </div>
+                <div class="vendor-rating">
+                    <span class="rating-stars">★★★★☆</span>
+                    <span class="rating-value">4.7 (92 reviews)</span>
+                </div>
+                <div class="vendor-details">
+                    <div class="detail-item"><span class="detail-label">Delivery Time</span><span
+                            class="detail-value">48-72 hours</span></div>
+                    <div class="detail-item"><span class="detail-label">Minimum Order</span><span
+                            class="detail-value">$150</span></div>
+                    <div class="detail-item"><span class="detail-label">Quality Rating</span><span
+                            class="detail-value">9.5/10</span></div>
+                </div>
+                <div class="vendor-actions">
+                    <button class="vendor-btn btn-primary place-order-btn" data-vendor="ToolTech Equipment">Place
+                        Order</button>
+                    <a href="https://wa.me/{{ vendor.phone }}?text=Hello%20{{ vendor.vendor_name }}%2C%20I%20am%20interested%20in%20your%20services."
+                        target="_blank" class="vendor-btn btn-secondary">
+                        Contact
+                    </a>
+                </div>
+            </div>
+
+            <!-- Vendor 3 -->
+            <div class="vendor-card">
+                <div class="vendor-header">
+                    <div class="vendor-logo">FE</div>
+                    <div class="vendor-info">
+                        <h3 class="vendor-name">Fixture Elite</h3>
+                        <div class="vendor-category">Fixtures & Fittings</div>
+                    </div>
+                </div>
+                <div class="vendor-rating">
+                    <span class="rating-stars">★★★★★</span>
+                    <span class="rating-value">4.8 (156 reviews)</span>
+                </div>
+                <div class="vendor-details">
+                    <div class="detail-item"><span class="detail-label">Delivery Time</span><span
+                            class="detail-value">24 hours</span></div>
+                    <div class="detail-item"><span class="detail-label">Minimum Order</span><span
+                            class="detail-value">$300</span></div>
+                    <div class="detail-item"><span class="detail-label">Quality Rating</span><span
+                            class="detail-value">9.7/10</span></div>
+                </div>
+                <div class="vendor-actions">
+                    <button class="vendor-btn btn-primary place-order-btn" data-vendor="Fixture Elite">Place
+                        Order</button>
+                    <a href="https://wa.me/{{ vendor.phone }}?text=Hello%20{{ vendor.vendor_name }}%2C%20I%20am%20interested%20in%20your%20services."
+                        target="_blank" class="vendor-btn btn-secondary">
+                        Contact
+                    </a>
+                </div>
+            </div>
+
+            <!-- Vendor 4 -->
+            <div class="vendor-card">
+                <div class="vendor-header">
+                    <div class="vendor-logo">CS</div>
+                    <div class="vendor-info">
+                        <h3 class="vendor-name">ChemiClean Solutions</h3>
+                        <div class="vendor-category">Chemicals & Cleaners</div>
+                    </div>
+                </div>
+                <div class="vendor-rating">
+                    <span class="rating-stars">★★★★☆</span>
+                    <span class="rating-value">4.6 (87 reviews)</span>
+                </div>
+                <div class="vendor-details">
+                    <div class="detail-item"><span class="detail-label">Delivery Time</span><span
+                            class="detail-value">48 hours</span></div>
+                    <div class="detail-item"><span class="detail-label">Minimum Order</span><span
+                            class="detail-value">$100</span></div>
+                    <div class="detail-item"><span class="detail-label">Quality Rating</span><span
+                            class="detail-value">9.3/10</span></div>
+                </div>
+                <div class="vendor-actions">
+                    <button class="vendor-btn btn-primary place-order-btn" data-vendor="ChemiClean Solutions">Place
+                        Order</button>
+                    <a href="https://wa.me/{{ vendor.phone }}?text=Hello%20{{ vendor.vendor_name }}%2C%20I%20am%20interested%20in%20your%20services."
+                        target="_blank" class="vendor-btn btn-secondary">
+                        Contact
+                    </a>
+                </div>
+            </div>
+
+            <!-- Vendor 5 -->
+            <div class="vendor-card">
+                <div class="vendor-header">
+                    <div class="vendor-logo">WP</div>
+                    <div class="vendor-info">
+                        <h3 class="vendor-name">WaterWorks Parts</h3>
+                        <div class="vendor-category">Replacement Parts</div>
+                    </div>
+                </div>
+                <div class="vendor-rating">
+                    <span class="rating-stars">★★★★☆</span>
+                    <span class="rating-value">4.5 (64 reviews)</span>
+                </div>
+                <div class="vendor-details">
+                    <div class="detail-item"><span class="detail-label">Delivery Time</span><span
+                            class="detail-value">72 hours</span></div>
+                    <div class="detail-item"><span class="detail-label">Minimum Order</span><span
+                            class="detail-value">$75</span></div>
+                    <div class="detail-item"><span class="detail-label">Quality Rating</span><span
+                            class="detail-value">9.1/10</span></div>
+                </div>
+                <div class="vendor-actions">
+                    <button class="vendor-btn btn-primary place-order-btn" data-vendor="WaterWorks Parts">Place
+                        Order</button>
+                    <a href="https://wa.me/{{ vendor.phone }}?text=Hello%20{{ vendor.vendor_name }}%2C%20I%20am%20interested%20in%20your%20services."
+                        target="_blank" class="vendor-btn btn-secondary">
+                        Contact
+                    </a>
+                </div>
+            </div>
+
+            <!-- Vendor 6 -->
+            <div class="vendor-card">
+                <div class="vendor-header">
+                    <div class="vendor-logo">PS</div>
+                    <div class="vendor-info">
+                        <h3 class="vendor-name">Plumbing Specialists</h3>
+                        <div class="vendor-category">Tools & Equipment</div>
+                    </div>
+                </div>
+                <div class="vendor-rating">
+                    <span class="rating-stars">★★★★★</span>
+                    <span class="rating-value">4.9 (112 reviews)</span>
+                </div>
+                <div class="vendor-details">
+                    <div class="detail-item"><span class="detail-label">Delivery Time</span><span
+                            class="detail-value">24 hours</span></div>
+                    <div class="detail-item"><span class="detail-label">Minimum Order</span><span
+                            class="detail-value">$200</span></div>
+                    <div class="detail-item"><span class="detail-label">Quality Rating</span><span
+                            class="detail-value">9.7/10</span></div>
+                </div>
+                <div class="vendor-actions">
+                    <button class="vendor-btn btn-primary place-order-btn" data-vendor="Plumbing Specialists">Place
+                        Order</button>
+                    <a href="https://wa.me/{{ vendor.phone }}?text=Hello%20{{ vendor.vendor_name }}%2C%20I%20am%20interested%20in%20your%20services."
+                        target="_blank" class="vendor-btn btn-secondary">
+                        Contact
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Form -->
+        <div id="orderModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2 class="modal-title">Place Your Order</h2>
+                <form id="orderForm">
+                    <input type="hidden" name="vendor" id="vendorName">
+
+                    <label>Name</label>
+                    <input type="text" name="name" required>
+
+                    <label>Email</label>
+                    <input type="email" name="email" required>
+
+                    <label>Phone</label>
+                    <input type="text" name="phone" required>
+
+                    <label>Address</label>
+                    <textarea name="address" required></textarea>
+
+                    <label>Product Details</label>
+                    <textarea name="product" required></textarea>
+
+                    <label>Quantity</label>
+                    <input type="number" name="quantity" required>
+
+                    <button type="submit" class="vendor-btn btn-primary">Submit Order</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: Top Suppliers -->
+    <div class="top-suppliers">
+        <h3 class="suppliers-header">Top Performing Suppliers</h3>
+        <ul class="suppliers-list">
+            <li class="supplier-item">
+                <div class="supplier-rank top-1">1</div>
+                <div class="supplier-info">
+                    <h4 class="supplier-name">PipeFitters Supply Co.</h4>
+                    <div class="supplier-specialty">Pipes, fittings, valves</div>
+                </div>
+                <div class="supplier-stats">
+                    <div class="supplier-stat">
+                        <div class="stat-number">$8,420</div>
+                        <div class="stat-label">Spent</div>
+                    </div>
+                    <div class="supplier-stat">
+                        <div class="stat-number">4.9★</div>
+                        <div class="stat-label">Rating</div>
+                    </div>
+                </div>
+            </li>
+
+            <li class="supplier-item">
+                <div class="supplier-rank top-2">2</div>
+                <div class="supplier-info">
+                    <h4 class="supplier-name">Fixture Elite</h4>
+                    <div class="supplier-specialty">Fixtures, faucets, sinks</div>
+                </div>
+                <div class="supplier-stats">
+                    <div class="supplier-stat">
+                        <div class="stat-number">$5,680</div>
+                        <div class="stat-label">Spent</div>
+                    </div>
+                    <div class="supplier-stat">
+                        <div class="stat-number">4.8★</div>
+                        <div class="stat-label">Rating</div>
+                    </div>
+                </div>
+            </li>
+
+            <li class="supplier-item">
+                <div class="supplier-rank top-3">3</div>
+                <div class="supplier-info">
+                    <h4 class="supplier-name">ToolTech Equipment</h4>
+                    <div class="supplier-specialty">Tools, equipment, safety gear</div>
+                </div>
+                <div class="supplier-stats">
+                    <div class="supplier-stat">
+                        <div class="stat-number">$3,250</div>
+                        <div class="stat-label">Spent</div>
+                    </div>
+                    <div class="supplier-stat">
+                        <div class="stat-number">4.7★</div>
+                        <div class="stat-label">Rating</div>
+                    </div>
+                </div>
+            </li>
+
+            <li class="supplier-item">
+                <div class="supplier-rank">4</div>
+                <div class="supplier-info">
+                    <h4 class="supplier-name">ChemiClean Solutions</h4>
+                    <div class="supplier-specialty">Chemicals, cleaners, solvents</div>
+                </div>
+                <div class="supplier-stats">
+                    <div class="supplier-stat">
+                        <div class="stat-number">$1,300</div>
+                        <div class="stat-label">Spent</div>
+                    </div>
+                    <div class="supplier-stat">
+                        <div class="stat-number">4.6★</div>
+                        <div class="stat-label">Rating</div>
+                    </div>
+                </div>
+            </li>
+
+            <li class="supplier-item">
+                <div class="supplier-rank">5</div>
+                <div class="supplier-info">
+                    <h4 class="supplier-name">WaterWorks Parts</h4>
+                    <div class="supplier-specialty">Replacement parts, accessories</div>
+                </div>
+                <div class="supplier-stats">
+                    <div class="supplier-stat">
+                        <div class="stat-number">$980</div>
+                        <div class="stat-label">Spent</div>
+                    </div>
+                    <div class="supplier-stat">
+                        <div class="stat-number">4.5★</div>
+                        <div class="stat-label">Rating</div>
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Section 4: Order History -->
+    <div class="order-history">
+        <h3 class="order-header">Recent Vendors</h3>
+        <table class="order-table">
+            <thead>
+                <tr>
+                    <th>Vendor</th>
+                    <th>Contact</th>
+                    <th>Email</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="vendorTableBody">
+                <!-- Empty initially -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Section 5: Materials Inventory -->
+    <div class="materials-inventory">
+        <h3 class="inventory-header">Materials Inventory</h3>
+        <div class="inventory-grid">
+            <div class="inventory-item">
+                <h4 class="inventory-name">Copper Pipes</h4>
+                <div class="inventory-details">
+                    <div class="inventory-stock">142</div>
+                    <div class="inventory-supplier">PipeFitters Supply</div>
+                </div>
+                <div class="inventory-bar">
+                    <div class="inventory-progress" style="width: 65%"></div>
+                </div>
+                <div class="inventory-info">
+                    <span>65% in stock</span>
+                    <span>Reorder at 30%</span>
+                </div>
+            </div>
+
+            <div class="inventory-item">
+                <h4 class="inventory-name">PVC Pipes</h4>
+                <div class="inventory-details">
+                    <div class="inventory-stock">86</div>
+                    <div class="inventory-supplier">PipeFitters Supply</div>
+                </div>
+                <div class="inventory-bar">
+                    <div class="inventory-progress" style="width: 40%"></div>
+                </div>
+                <div class="inventory-info">
+                    <span>40% in stock</span>
+                    <span>Reorder needed</span>
+                </div>
+            </div>
+
+            <div class="inventory-item">
+                <h4 class="inventory-name">Pipe Fittings</h4>
+                <div class="inventory-details">
+                    <div class="inventory-stock">254</div>
+                    <div class="inventory-supplier">Fixture Elite</div>
+                </div>
+                <div class="inventory-bar">
+                    <div class="inventory-progress" style="width: 80%"></div>
+                </div>
+                <div class="inventory-info">
+                    <span>80% in stock</span>
+                    <span>Reorder at 30%</span>
+                </div>
+            </div>
+
+            <div class="inventory-item">
+                <h4 class="inventory-name">Drain Cleaners</h4>
+                <div class="inventory-details">
+                    <div class="inventory-stock">38</div>
+                    <div class="inventory-supplier">ChemiClean Solutions</div>
+                </div>
+                <div class="inventory-bar">
+                    <div class="inventory-progress" style="width: 25%"></div>
+                </div>
+                <div class="inventory-info">
+                    <span>25% in stock</span>
+                    <span>Urgent reorder</span>
+                </div>
+            </div>
+
+            <div class="inventory-item">
+                <h4 class="inventory-name">Water Heaters</h4>
+                <div class="inventory-details">
+                    <div class="inventory-stock">15</div>
+                    <div class="inventory-supplier">Fixture Elite</div>
+                </div>
+                <div class="inventory-bar">
+                    <div class="inventory-progress" style="width: 60%"></div>
+                </div>
+                <div class="inventory-info">
+                    <span>60% in stock</span>
+                    <span>Reorder at 40%</span>
+                </div>
+            </div>
+
+            <div class="inventory-item">
+                <h4 class="inventory-name">Pipe Cutters</h4>
+                <div class="inventory-details">
+                    <div class="inventory-stock">22</div>
+                    <div class="inventory-supplier">ToolTech Equipment</div>
+                </div>
+                <div class="inventory-bar">
+                    <div class="inventory-progress" style="width: 45%"></div>
+                </div>
+                <div class="inventory-info">
+                    <span>45% in stock</span>
+                    <span>Reorder needed</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 6: Vendor Performance -->
+    <div class="vendor-performance">
+        <h3 class="performance-header">Vendor Performance</h3>
+        <div class="performance-metrics">
+            <div class="metric-item">
+                <div class="metric-value">98%</div>
+                <div class="metric-label">On-Time Delivery</div>
+            </div>
+
+            <div class="metric-item">
+                <div class="metric-value">99.2%</div>
+                <div class="metric-label">Order Accuracy</div>
+            </div>
+
+            <div class="metric-item">
+                <div class="metric-value">4.8/5</div>
+                <div class="metric-label">Quality Rating</div>
+            </div>
+
+            <div class="metric-item">
+                <div class="metric-value">24h</div>
+                <div class="metric-label">Avg. Response Time</div>
+            </div>
+        </div>
+
+        <div class="performance-chart">
+            Vendor performance chart would be displayed here
+        </div>
+    </div>
+
+    <!-- Section 7: Vendor FAQ -->
+    <div class="vendor-faq">
+        <h3 class="faq-header">Vendor Management FAQ</h3>
+        <ul class="faq-list">
+            <li class="faq-item">
+                <div class="faq-question">
+                    <span>How do I add a new vendor?</span>
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    To add a new vendor, go to the Vendors section and click the "Add New Vendor" button. You'll need to
+                    provide company details, contact information, and product categories.
+                </div>
+            </li>
+
+            <li class="faq-item">
+                <div class="faq-question">
+                    <span>What is the minimum order amount?</span>
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    Minimum order amounts vary by vendor. Most vendors have a minimum order of $150-$300. You can check
+                    each vendor's requirements in their profile.
+                </div>
+            </li>
+
+            <li class="faq-item">
+                <div class="faq-question">
+                    <span>How are vendor ratings calculated?</span>
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    Vendor ratings are based on multiple factors including product quality, delivery time, customer
+                    service, and order accuracy. Ratings are updated after each completed order.
+                </div>
+            </li>
+
+            <li class="faq-item">
+                <div class="faq-question">
+                    <span>Can I request a custom product?</span>
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    Yes, many vendors accept custom orders. Contact the vendor directly through their profile page to
+                    discuss custom product requirements and pricing.
+                </div>
+            </li>
+
+            <li class="faq-item">
+                <div class="faq-question">
+                    <span>What is the return policy?</span>
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    Return policies vary by vendor. Most accept returns within 30 days for defective products. Some
+                    vendors may restocking fees for non-defective returns.
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Section 8: Add Vendor CTA -->
+    <div class="add-vendor-cta">
+        <h3 class="cta-title">Can't Find a Vendor?</h3>
+        <p class="cta-description">Add new vendors to your network to expand your product options and potentially get
+            better pricing</p>
+        <button class="cta-button" id="ctaAddVendor">Add New Vendor</button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        /* ========== FAQ Accordion ========== */
+        const faqItems = document.querySelectorAll(".faq-item");
+
+        faqItems.forEach(item => {
+            item.querySelector(".faq-question").addEventListener("click", () => {
+                faqItems.forEach(i => {
+                    if (i !== item) {
+                        i.classList.remove("active");
+                        i.querySelector(".faq-question span:last-child").textContent = "+";
+                    }
+                });
+                item.classList.toggle("active");
+                const icon = item.querySelector(".faq-question span:last-child");
+                icon.textContent = item.classList.contains("active") ? "-" : "+";
+            });
+        });
+
+        /* ========== Modals ========== */
+        const orderModal = document.getElementById("orderModal");
+        const vendorModal = document.getElementById("vendorModal");
+
+        document.querySelectorAll(".place-order-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+                document.getElementById("vendorName").value = this.getAttribute("data-vendor");
+                orderModal.style.display = "flex";
+            });
+        });
+
+        const addVendorBtn = document.getElementById("addVendorBtn");
+        const ctaAddVendor = document.getElementById("ctaAddVendor");
+        
+        if (addVendorBtn) {
+            addVendorBtn.addEventListener("click", function () {
+                vendorModal.style.display = "flex";
+            });
+        }
+        
+        if (ctaAddVendor) {
+            ctaAddVendor.addEventListener("click", function () {
+                vendorModal.style.display = "flex";
+            });
+        }
+
+        document.querySelectorAll(".close").forEach(closeBtn => {
+            closeBtn.addEventListener("click", function () {
+                const modal = this.closest(".modal") || this.closest(".vendor-modal");
+                if (modal) modal.style.display = "none";
+            });
+        });
+
+        window.addEventListener("click", (e) => {
+            if (e.target === orderModal) orderModal.style.display = "none";
+            if (e.target === vendorModal) vendorModal.style.display = "none";
+        });
+
+        /* ========== Place Order Form Handling ========== */
+        const orderForm = document.getElementById("orderForm");
+        if (orderForm) {
+            orderForm.addEventListener("submit", async function (e) {
+                e.preventDefault();
+                const formData = new FormData(orderForm);
+                const data = Object.fromEntries(formData.entries());
+                try {
+                    let res = await fetch("/vendors/api/place-order/", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+                        body: JSON.stringify(data)
+                    });
+                    let result = await res.json();
+                    if (result.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Order Placed!',
+                            text: 'Your order has been placed successfully.',
+                            confirmButtonColor: getComputedStyle(document.documentElement).getPropertyValue('--accent')
+                        });
+                        orderModal.style.display = "none";
+                        orderForm.reset();
+                    } else {
+                        Swal.fire({ icon: 'error', title: 'Order Failed', text: result.error || 'Something went wrong.' });
+                    }
+                } catch (err) {
+                    Swal.fire({ icon: 'error', title: 'Network Error', text: err });
+                }
+            });
+        }
+
+        /* ========== Add Vendor Form Handling ========== */
+        const vendorForm = document.getElementById("vendorForm");
+        if (vendorForm) {
+            vendorForm.addEventListener("submit", async function (e) {
+                e.preventDefault();
+                const formData = new FormData(vendorForm);
+                const data = Object.fromEntries(formData.entries());
+                try {
+                    let res = await fetch("/vendors/api/add-vendor/", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+                        body: JSON.stringify(data)
+                    });
+                    let result = await res.json();
+                    if (result.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Vendor Added!',
+                            text: 'Vendor has been added successfully.',
+                            confirmButtonColor: getComputedStyle(document.documentElement).getPropertyValue('--accent')
+                        });
+                        const table = document.querySelector(".order-table tbody");
+                        if (table) {
+                            const row = document.createElement("tr");
+                            row.innerHTML = `
+                            <td>${result.id || "N/A"}</td>
+                            <td>${data.vendor}</td>
+                            <td>${data.product}</td>
+                            <td>${new Date().toLocaleDateString()}</td>
+                            <td>—</td>
+                            <td><span class="order-status status-delivered">Delivered</span></td>
+                        `;
+                            table.appendChild(row);
+                        }
+                        vendorModal.style.display = "none";
+                        vendorForm.reset();
+                    } else {
+                        Swal.fire({ icon: 'error', title: 'Add Vendor Failed', text: result.error || 'Something went wrong.' });
+                    }
+                } catch (err) {
+                    Swal.fire({ icon: 'error', title: 'Network Error', text: err });
+                }
+            });
+        }
+
+        /* ========== Search & Filter ========== */
+        const searchInput = document.querySelector(".search-input");
+        const filterButtons = document.querySelectorAll(".filter-btn");
+        const vendorCards = document.querySelectorAll(".vendor-card");
+
+        function filterVendors() {
+            const searchText = searchInput.value.toLowerCase();
+            const activeCategory = document.querySelector(".filter-btn.active")?.textContent || "All";
+
+            vendorCards.forEach(card => {
+                const name = card.querySelector(".vendor-name").textContent.toLowerCase();
+                const category = card.querySelector(".vendor-category").textContent.toLowerCase();
+                const matchesSearch = name.includes(searchText) || category.includes(searchText);
+                const matchesCategory = (activeCategory === "All") || (category === activeCategory.toLowerCase());
+                if (matchesSearch && matchesCategory) {
+                    card.style.display = "block";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener("input", filterVendors);
+        }
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener("click", function () {
+                filterButtons.forEach(b => b.classList.remove("active"));
+                this.classList.add("active");
+                filterVendors();
+            });
+        });
+
+        /* ========== Quick Actions ========== */
+        const actionCards = document.querySelectorAll(".action-card");
+        actionCards.forEach(card => {
+            card.addEventListener("click", function() {
+                const actionText = this.querySelector(".action-text").textContent;
+                Swal.fire({
+                    icon: 'info',
+                    title: actionText,
+                    text: `This would open the ${actionText} functionality`,
+                    confirmButtonColor: getComputedStyle(document.documentElement).getPropertyValue('--accent')
+                });
+            });
+        });
+
+        /* ========== Category Cards ========== */
+        const categoryCards = document.querySelectorAll(".category-card");
+        categoryCards.forEach(card => {
+            card.addEventListener("click", function() {
+                const categoryName = this.querySelector(".category-name").textContent;
+                const filterBtn = Array.from(filterButtons).find(btn => 
+                    btn.textContent.toLowerCase().includes(categoryName.toLowerCase().split(' ')[0])
+                );
+                
+                if (filterBtn) {
+                    filterButtons.forEach(b => b.classList.remove("active"));
+                    filterBtn.classList.add("active");
+                    filterVendors();
+                    
+                    // Scroll to vendor directory
+                    document.querySelector('.vendor-directory').scrollIntoView({ 
+                        behavior: 'smooth' 
+                    });
+                }
+            });
+        });
+
+        /* ========== Helper function to get CSRF token ========== */
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== "") {
+                const cookies = document.cookie.split(";");
+                for (let cookie of cookies) {
+                    cookie = cookie.trim();
+                    if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    });
+</script>
+
+{% endblock %}

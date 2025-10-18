@@ -1,0 +1,1800 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+  :root {
+    --bg: #0f1724;
+    --panel: #0b1220;
+    --muted: #9aa4b2;
+    --accent: #00c2a8;
+    --accent-2: #5b7fff;
+    --glass: rgba(255, 255, 255, 0.04);
+    --text-primary: #e6eef6;
+    --text-secondary: #94a3b8;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+    --border-radius: 12px;
+    --transition: all 0.3s ease;
+    --header-height: 70px;
+    --purple: #8B5CF6;
+    --pink: #EC4899;
+    --cyan: #06B6D4;
+  }
+
+  /* Light Theme */
+  [data-theme="light"] {
+    --bg: #f8fafc;
+    --panel: #ffffff;
+    --muted: #64748b;
+    --text-primary: #1e293b;
+    --text-secondary: #475569;
+    --glass: rgba(0, 0, 0, 0.04);
+  }
+
+  /* Water Theme */
+  [data-theme="water"] {
+    --bg: #0a2e36;
+    --panel: #083038;
+    --accent: #27fbdf;
+    --accent-2: #14ccb6;
+    --text-primary: #e6eef6;
+    --text-secondary: #8fbbbd;
+  }
+
+  /* Military Theme */
+  [data-theme="military"] {
+    --bg: #2d4a2d;
+    --panel: #223622;
+    --accent: #9eb467;
+    --accent-2: #7d8c4a;
+    --text-primary: #e6eef6;
+    --text-secondary: #a8b89a;
+  }
+
+  /* ===============================
+   SUPPORT SECTION LAYOUT
+=============================== */
+  .support-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .support-header {
+    text-align: center;
+    padding: 2rem 0;
+    margin-bottom: 1rem;
+  }
+
+  .support-header h1 {
+    font-size: 2.5rem;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .support-header p {
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .support-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0 3rem;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  .option-card {
+    background: var(--panel);
+    color: var(--text-primary);
+    border-radius: var(--border-radius);
+    padding: 1.8rem;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .option-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 4px;
+    width: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+
+  .option-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+  }
+
+  .option-icon {
+    font-size: 2.8rem;
+    color: var(--accent);
+    background: var(--glass);
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    transition: var(--transition);
+  }
+
+  .option-card:hover .option-icon {
+    background: var(--accent);
+    color: #fff;
+    transform: scale(1.1);
+  }
+
+  .option-name {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+  }
+
+  .option-desc {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: 1.2rem;
+    line-height: 1.6;
+  }
+
+  .option-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    width: 100%;
+  }
+
+  .option-btn:hover {
+    background: var(--accent-2);
+    transform: translateY(-2px);
+  }
+
+  /* ===============================
+   MODAL STYLING
+=============================== */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 36, 0.85);
+    backdrop-filter: blur(6px);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .modal-content {
+    background: #fff;
+    color: #0f1724;
+    padding: 2rem;
+    border-radius: var(--border-radius);
+    max-width: 600px;
+    width: 100%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    position: relative;
+    text-align: center;
+  }
+
+  .modal-content h2 {
+    color: #0f1724;
+    margin-bottom: 1rem;
+  }
+
+  .modal-content p {
+    color: #333;
+    line-height: 1.6;
+  }
+
+  .modal .close {
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    font-size: 1.8rem;
+    cursor: pointer;
+    color: #333;
+    transition: var(--transition);
+  }
+
+  .modal .close:hover {
+    color: var(--accent);
+  }
+
+  /* Video Modal */
+  .video-modal {
+    padding: 1rem;
+    max-width: 720px;
+  }
+
+  .video-modal video {
+    width: 100%;
+    border-radius: var(--border-radius);
+    margin-bottom: 1rem;
+  }
+
+  #fullscreenBtn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition);
+  }
+
+  #fullscreenBtn:hover {
+    background: var(--accent-2);
+  }
+
+  /* Forum Chat Modal */
+  .chat-box {
+    margin-top: 1.5rem;
+    background: var(--glass);
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    text-align: left;
+  }
+
+  .chat-box .message {
+    color: #0f1724;
+    background: #e6eef6;
+    padding: 0.8rem;
+    border-radius: 6px;
+    margin-bottom: 0.8rem;
+  }
+
+  .chat-input {
+    width: calc(100% - 100px);
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    outline: none;
+  }
+
+  .send-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition);
+  }
+
+  .send-btn:hover {
+    background: var(--accent-2);
+  }
+
+  /* ===============================
+   SECTION STYLING
+=============================== */
+  .section-container {
+    margin: 3rem 0;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .section-header h2 {
+    color: var(--text-primary);
+    margin: 0;
+    font-size: 1.6rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .section-header h2 i {
+    margin-right: 10px;
+    color: var(--accent);
+  }
+
+  .view-all {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+  }
+
+  .view-all i {
+    margin-left: 5px;
+    transition: var(--transition);
+  }
+
+  .view-all:hover {
+    text-decoration: underline;
+  }
+
+  .view-all:hover i {
+    transform: translateX(3px);
+  }
+
+  /* Video Tutorials Section */
+  .video-tutorials {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+  }
+
+  .videos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .video-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    transition: var(--transition);
+    cursor: pointer;
+  }
+
+  .video-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .video-thumbnail {
+    position: relative;
+    height: 180px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .video-thumbnail i {
+    color: white;
+    font-size: 3rem;
+    opacity: 0.8;
+  }
+
+  .video-thumbnail::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    transition: var(--transition);
+  }
+
+  .video-card:hover .video-thumbnail::after {
+    opacity: 1;
+  }
+
+  .video-duration {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    z-index: 2;
+  }
+
+  .video-info {
+    padding: 15px;
+  }
+
+  .video-title {
+    color: var(--text-primary);
+    margin: 0 0 10px 0;
+    font-weight: 600;
+    font-size: 1.1rem;
+    line-height: 1.4;
+  }
+
+  .video-meta {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* FAQ Section */
+  .faq-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .faq-item {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    transition: var(--transition);
+  }
+
+  .faq-question {
+    padding: 20px;
+    color: var(--text-primary);
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: var(--transition);
+  }
+
+  .faq-question i {
+    transition: var(--transition);
+  }
+
+  .faq-item.active .faq-question i {
+    transform: rotate(180deg);
+  }
+
+  .faq-answer {
+    padding: 0 20px;
+    max-height: 0;
+    overflow: hidden;
+    color: var(--text-secondary);
+    transition: var(--transition);
+  }
+
+  .faq-item.active .faq-answer {
+    padding: 0 20px 20px;
+    max-height: 500px;
+  }
+
+  /* Contact Options Section */
+  .contact-options {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .contact-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    text-align: center;
+    transition: var(--transition);
+  }
+
+  .contact-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .contact-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    color: white;
+    font-size: 1.8rem;
+  }
+
+  .contact-name {
+    color: var(--text-primary);
+    margin: 0 0 10px 0;
+    font-weight: 600;
+    font-size: 1.2rem;
+  }
+
+  .contact-detail {
+    color: var(--text-secondary);
+    margin: 0 0 15px 0;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .contact-action {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-block;
+    padding: 8px 15px;
+    border: 1px solid var(--accent);
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+  }
+
+  .contact-action:hover {
+    background: var(--accent);
+    color: white;
+  }
+
+  /* Resources Section */
+  .resources-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+  }
+
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .resource-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    transition: var(--transition);
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .resource-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .resource-icon {
+    font-size: 2.5rem;
+    color: var(--accent);
+    margin-bottom: 15px;
+  }
+
+  .resource-name {
+    color: var(--text-primary);
+    margin: 0 0 10px 0;
+    font-weight: 600;
+  }
+
+  .resource-desc {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  /* Community Section */
+  .community-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+  }
+
+  .community-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .community-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    text-align: center;
+    transition: var(--transition);
+  }
+
+  .community-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .community-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    color: white;
+    font-size: 1.8rem;
+  }
+
+  .community-name {
+    color: var(--text-primary);
+    margin: 0 0 10px 0;
+    font-weight: 600;
+    font-size: 1.2rem;
+  }
+
+  .community-desc {
+    color: var(--text-secondary);
+    margin: 0 0 20px 0;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .community-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .community-btn:hover {
+    background: var(--accent-2);
+    transform: translateY(-2px);
+  }
+
+  /* Emergency Section */
+  .emergency-section {
+    background: linear-gradient(135deg, var(--danger), #c53030);
+    border-radius: var(--border-radius);
+    padding: 30px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+
+  .emergency-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+    opacity: 0.3;
+  }
+
+  .emergency-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .emergency-icon {
+    font-size: 3.5rem;
+    margin-bottom: 20px;
+    animation: pulse 1.5s infinite;
+  }
+
+  .emergency-title {
+    color: white;
+    margin: 0 0 15px 0;
+    font-size: 1.8rem;
+  }
+
+  .emergency-desc {
+    color: rgba(255, 255, 255, 0.9);
+    margin: 0 0 25px 0;
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+  }
+
+  .emergency-btn {
+    background: white;
+    color: var(--danger);
+    border: none;
+    padding: 15px 30px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: bold;
+    font-size: 1.1rem;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .emergency-btn:hover {
+    background: #f0f0f0;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Quick Stats Section */
+  .stats-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .stat-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    text-align: center;
+    transition: var(--transition);
+  }
+
+  .stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .stat-label {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  /* Knowledge Base Section */
+  .knowledge-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+  }
+
+  .knowledge-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .knowledge-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    transition: var(--transition);
+    cursor: pointer;
+  }
+
+  .knowledge-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .knowledge-icon {
+    font-size: 2rem;
+    color: var(--accent);
+    margin-bottom: 15px;
+  }
+
+  .knowledge-title {
+    color: var(--text-primary);
+    margin: 0 0 10px 0;
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+
+  .knowledge-desc {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  /* ===============================
+   RESPONSIVE DESIGN
+=============================== */
+  /* Large screens (1200px and up) */
+  @media (min-width: 1200px) {
+    .support-container {
+      padding: 0 40px;
+    }
+    
+    .support-header h1 {
+      font-size: 3rem;
+    }
+    
+    .videos-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* Medium screens (992px - 1199px) */
+  @media (max-width: 1199px) and (min-width: 992px) {
+    .videos-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .support-options {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* Small screens (768px - 991px) */
+  @media (max-width: 991px) and (min-width: 768px) {
+    .support-header h1 {
+      font-size: 2.2rem;
+    }
+    
+    .support-options {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .videos-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .contact-grid,
+    .resources-grid,
+    .community-grid,
+    .stats-grid,
+    .knowledge-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  /* Extra small screens (576px - 767px) */
+  @media (max-width: 767px) and (min-width: 576px) {
+    .support-header h1 {
+      font-size: 2rem;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    .support-options {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    
+    .videos-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .contact-grid,
+    .resources-grid,
+    .community-grid,
+    .stats-grid,
+    .knowledge-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .modal-content {
+      padding: 1.5rem;
+      margin: 10px;
+    }
+  }
+
+  /* Mobile screens (575px and down) */
+  @media (max-width: 575px) {
+    .support-container {
+      padding: 0 15px;
+    }
+    
+    .support-header {
+      padding: 1.5rem 0;
+    }
+    
+    .support-header h1 {
+      font-size: 1.8rem;
+      flex-direction: column;
+      gap: 0.5rem;
+      text-align: center;
+    }
+    
+    .support-header p {
+      font-size: 1rem;
+    }
+    
+    .support-options {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    
+    .option-card {
+      padding: 1.5rem;
+    }
+    
+    .videos-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .contact-grid,
+    .resources-grid,
+    .community-grid,
+    .stats-grid,
+    .knowledge-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .section-container {
+      margin: 2rem 0;
+    }
+    
+    .video-tutorials,
+    .faq-section,
+    .contact-options,
+    .resources-section,
+    .community-section,
+    .emergency-section,
+    .stats-section,
+    .knowledge-section {
+      padding: 20px;
+    }
+    
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+    
+    .modal-content {
+      padding: 1.2rem;
+      margin: 5px;
+    }
+    
+    .chat-input {
+      width: calc(100% - 80px);
+    }
+    
+    .emergency-btn {
+      padding: 12px 20px;
+      font-size: 1rem;
+    }
+  }
+
+  /* Very small screens (375px and down) */
+  @media (max-width: 375px) {
+    .support-header h1 {
+      font-size: 1.6rem;
+    }
+    
+    .option-icon {
+      width: 60px;
+      height: 60px;
+      font-size: 2.2rem;
+    }
+    
+    .contact-icon,
+    .community-icon {
+      width: 60px;
+      height: 60px;
+      font-size: 1.5rem;
+    }
+    
+    .video-thumbnail {
+      height: 150px;
+    }
+    
+    .stat-number {
+      font-size: 2rem;
+    }
+  }
+
+  /* ===============================
+   ANIMATIONS
+=============================== */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pulse {
+    0% {
+      transform: scale(1);
+    }
+
+    50% {
+      transform: scale(1.05);
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .option-card,
+  .video-card,
+  .faq-item,
+  .contact-card,
+  .resource-card,
+  .community-card,
+  .stat-card,
+  .knowledge-card {
+    animation: fadeIn 0.4s ease;
+  }
+
+  .support-header {
+    animation: fadeIn 0.3s ease;
+  }
+
+  .emergency-section {
+    animation: fadeIn 0.5s ease;
+  }
+
+  /* Stagger animation for grid items */
+  .support-options .option-card:nth-child(1) { animation-delay: 0.1s; }
+  .support-options .option-card:nth-child(2) { animation-delay: 0.2s; }
+  .support-options .option-card:nth-child(3) { animation-delay: 0.3s; }
+  .support-options .option-card:nth-child(4) { animation-delay: 0.4s; }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'home' %}">Home</a> / Support
+{% endblock %}
+
+{% block content %}
+<div class="dash">
+  <div class="support-container">
+    <div class="support-header">
+      <h1><i class="fas fa-headset"></i> Plumbing Support Center</h1>
+      <p>Get help, tutorials, and resources for all your plumbing needs. Our expert team is here to assist you 24/7.</p>
+    </div>
+
+    <!-- Quick Stats Section -->
+    <div class="stats-section">
+      <div class="section-header">
+        <h2><i class="fas fa-chart-bar"></i> Support Statistics</h2>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number">98%</div>
+          <div class="stat-label">Customer Satisfaction</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">24/7</div>
+          <div class="stat-label">Support Availability</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">15min</div>
+          <div class="stat-label">Average Response Time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">10K+</div>
+          <div class="stat-label">Issues Resolved</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Support Options Section -->
+    <div class="support-options">
+      <div class="option-card">
+        <div class="option-icon">
+          <i class="fas fa-video"></i>
+        </div>
+        <h3 class="option-name">Video Tutorials</h3>
+        <p class="option-desc">Step-by-step video guides for common plumbing issues and repairs. Learn from professional plumbers.</p>
+        <button class="option-btn" id="openTutorials">Watch Tutorials</button>
+      </div>
+
+      <div class="option-card">
+        <div class="option-icon">
+          <i class="fas fa-file-alt"></i>
+        </div>
+        <h3 class="option-name">Documentation</h3>
+        <p class="option-desc">Comprehensive guides and manuals for all plumbing systems, tools, and installation procedures.</p>
+        <button class="option-btn" id="openDocs">View Documentation</button>
+      </div>
+
+      <div class="option-card">
+        <div class="option-icon">
+          <i class="fas fa-comments"></i>
+        </div>
+        <h3 class="option-name">Community Forum</h3>
+        <p class="option-desc">Connect with other plumbing professionals, share knowledge, and get advice from experts.</p>
+        <button class="option-btn" id="openForum">Join Discussion</button>
+      </div>
+
+      <div class="option-card">
+        <div class="option-icon">
+          <i class="fas fa-tools"></i>
+        </div>
+        <h3 class="option-name">DIY Guides</h3>
+        <p class="option-desc">Beginner-friendly guides for common DIY plumbing projects with safety tips and tool lists.</p>
+        <button class="option-btn" id="openDIY">Explore Guides</button>
+      </div>
+    </div>
+
+    <!-- ========== MODALS SECTION ========== -->
+
+    <!-- Video Tutorials Modal -->
+    <div id="tutorialModal" class="modal">
+      <div class="modal-content video-modal">
+        <span class="close">&times;</span>
+        <h2>Plumbing Video Tutorials</h2>
+        <p>Watch professional plumbers demonstrate common repairs and installations.</p>
+        <video id="tutorialVideo" controls>
+          <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+          Your browser does not support HTML5 video.
+        </video>
+        <button id="fullscreenBtn">⛶ Fullscreen</button>
+      </div>
+    </div>
+
+    <!-- Documentation Modal -->
+    <div id="docsModal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Plumbing System Documentation</h2>
+        <p>
+          Explore comprehensive manuals and repair guides for residential and commercial plumbing systems.
+          Our documentation includes step-by-step troubleshooting methods, tool lists, and maintenance checklists
+          to help you solve any plumbing problem with confidence.
+        </p>
+        <div style="margin-top: 20px;">
+          <button class="option-btn">Download Full Manual</button>
+          <button class="option-btn" style="background: var(--accent-2); margin-left: 10px;">Browse Online</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Forum Modal -->
+    <div id="forumModal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Join Community Discussion</h2>
+        <p>
+          Connect instantly with other plumbing professionals and enthusiasts. Share tips, ask questions,
+          and get real-time help on all plumbing topics.
+        </p>
+        <div class="chat-box">
+          <div class="message">👋 Welcome! Start chatting below.</div>
+          <input type="text" placeholder="Type your message..." class="chat-input">
+          <button class="send-btn">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIY Guides Modal -->
+    <div id="diyModal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>DIY Plumbing Guides</h2>
+        <p>
+          Access our collection of beginner-friendly DIY plumbing guides. Learn how to handle common issues
+          safely and effectively with step-by-step instructions.
+        </p>
+        <div style="margin-top: 20px;">
+          <button class="option-btn">View All Guides</button>
+          <button class="option-btn" style="background: var(--accent-2); margin-left: 10px;">Safety First</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Video Tutorials Section -->
+    <div class="video-tutorials">
+      <div class="section-header">
+        <h2><i class="fas fa-play-circle"></i> Popular Video Tutorials</h2>
+        <a href="#" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+      </div>
+
+      <div class="videos-grid">
+        <div class="video-card">
+          <div class="video-thumbnail">
+            <i class="fas fa-play-circle"></i>
+            <div class="video-duration">12:45</div>
+          </div>
+          <div class="video-info">
+            <h4 class="video-title">How to Fix a Leaky Faucet - Step by Step Guide</h4>
+            <div class="video-meta">
+              <span>Plumbing Basics</span>
+              <span>2.4K views</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <div class="video-thumbnail">
+            <i class="fas fa-play-circle"></i>
+            <div class="video-duration">18:30</div>
+          </div>
+          <div class="video-info">
+            <h4 class="video-title">Water Heater Maintenance & Troubleshooting</h4>
+            <div class="video-meta">
+              <span>Water Heaters</span>
+              <span>1.8K views</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <div class="video-thumbnail">
+            <i class="fas fa-play-circle"></i>
+            <div class="video-duration">15:12</div>
+          </div>
+          <div class="video-info">
+            <h4 class="video-title">PVC Pipe Installation Best Practices</h4>
+            <div class="video-meta">
+              <span>Piping</span>
+              <span>3.1K views</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <div class="video-thumbnail">
+            <i class="fas fa-play-circle"></i>
+            <div class="video-duration">22:05</div>
+          </div>
+          <div class="video-info">
+            <h4 class="video-title">Toilet Repair: Fixing Common Issues</h4>
+            <div class="video-meta">
+              <span>Bathroom</span>
+              <span>4.2K views</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <div class="video-thumbnail">
+            <i class="fas fa-play-circle"></i>
+            <div class="video-duration">14:20</div>
+          </div>
+          <div class="video-info">
+            <h4 class="video-title">Drain Cleaning Techniques & Tools</h4>
+            <div class="video-meta">
+              <span>Drainage</span>
+              <span>2.7K views</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <div class="video-thumbnail">
+            <i class="fas fa-play-circle"></i>
+            <div class="video-duration">19:45</div>
+          </div>
+          <div class="video-info">
+            <h4 class="video-title">Water Pressure Regulation Guide</h4>
+            <div class="video-meta">
+              <span>Water Systems</span>
+              <span>1.9K views</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Knowledge Base Section -->
+    <div class="knowledge-section">
+      <div class="section-header">
+        <h2><i class="fas fa-lightbulb"></i> Knowledge Base</h2>
+        <a href="#" class="view-all">Browse All <i class="fas fa-arrow-right"></i></a>
+      </div>
+
+      <div class="knowledge-grid">
+        <div class="knowledge-card">
+          <div class="knowledge-icon">
+            <i class="fas fa-wrench"></i>
+          </div>
+          <h3 class="knowledge-title">Tool Guides</h3>
+          <p class="knowledge-desc">Learn about essential plumbing tools and how to use them effectively for various tasks.</p>
+        </div>
+
+        <div class="knowledge-card">
+          <div class="knowledge-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+          </div>
+          <h3 class="knowledge-title">Safety Procedures</h3>
+          <p class="knowledge-desc">Important safety guidelines and best practices for plumbing work and emergency situations.</p>
+        </div>
+
+        <div class="knowledge-card">
+          <div class="knowledge-icon">
+            <i class="fas fa-clipboard-check"></i>
+          </div>
+          <h3 class="knowledge-title">Installation Checklists</h3>
+          <p class="knowledge-desc">Comprehensive checklists for various plumbing installations to ensure nothing is missed.</p>
+        </div>
+
+        <div class="knowledge-card">
+          <div class="knowledge-icon">
+            <i class="fas fa-balance-scale"></i>
+          </div>
+          <h3 class="knowledge-title">Codes & Standards</h3>
+          <p class="knowledge-desc">Latest plumbing codes, regulations, and industry standards for professional work.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="faq-section">
+      <div class="section-header">
+        <h2><i class="fas fa-question-circle"></i> Frequently Asked Questions</h2>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-question">
+            How often should I maintain my water heater?
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Water heaters should be flushed and inspected annually to remove sediment buildup and ensure optimal
+              performance. Tankless water heaters may require more frequent maintenance depending on water hardness in
+              your area. Regular maintenance can extend the life of your water heater by 5-10 years.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            What's the difference between PVC and CPVC pipes?
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            <p>PVC (Polyvinyl Chloride) is used for cold water lines and drainage systems, while CPVC (Chlorinated
+              Polyvinyl Chloride) can handle both hot and cold water distribution. CPVC has a higher temperature
+              tolerance and is often used for interior water supply lines. PVC is generally less expensive but cannot handle hot water.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            How can I prevent frozen pipes in winter?
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            <p>To prevent frozen pipes, insulate exposed pipes, keep garage doors closed, let faucets drip during
+              extreme cold, open cabinet doors to allow warm air to circulate, and maintain a consistent thermostat
+              temperature day and night. For extreme temperatures, consider installing heat tape on vulnerable pipes.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            When should I replace my plumbing system?
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Most plumbing systems last 20-50 years depending on the material. Signs you need replacement include
+              frequent leaks, discolored water, low water pressure, and recurring drain clogs. Galvanized steel pipes
+              typically need replacement after 20-50 years, while copper can last 50+ years and PEX can last 40+ years.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            What are the signs of a main sewer line clog?
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Signs of a main sewer line clog include multiple drains backing up simultaneously, gurgling sounds from
+              toilets and drains, water backing up in strange places, and sewage odors. If you notice these signs,
+              contact a professional plumber immediately to prevent serious damage.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Options Section -->
+    <div class="contact-options">
+      <div class="section-header">
+        <h2><i class="fas fa-phone-alt"></i> Contact Support</h2>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-card">
+          <div class="contact-icon">
+            <i class="fas fa-phone"></i>
+          </div>
+          <h3 class="contact-name">Phone Support</h3>
+          <p class="contact-detail">Mon-Fri: 8am-8pm EST<br>Sat-Sun: 9am-5pm EST</p>
+          <a href="tel:+15551234567" class="contact-action">(555) 123-4567</a>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-icon">
+            <i class="fas fa-envelope"></i>
+          </div>
+          <h3 class="contact-name">Email Support</h3>
+          <p class="contact-detail">Response within 24 hours<br>Detailed inquiries welcome</p>
+          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=support@plumbingpro.com&su=Need%20Plumbing%20Support&body=Hello%20PlumbingPro%20Team%2C%0A%0AI%20need%20help%20with..."
+            target="_blank" class="contact-action">
+            Send Email via Gmail
+          </a>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-icon">
+            <i class="fas fa-comment-dots"></i>
+          </div>
+          <h3 class="contact-name">Live Chat</h3>
+          <p class="contact-detail">Instant help available<br>Mon-Fri: 9am-6pm EST</p>
+          <a href="{% url 'chat:chat' %}?user={{ request.user.username|default:'Guest' }}" class="contact-action">
+            Start Chat
+          </a>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-icon">
+            <i class="fas fa-video"></i>
+          </div>
+          <h3 class="contact-name">Video Call</h3>
+          <p class="contact-detail">Visual assistance<br>By appointment</p>
+          <a href="https://meet.google.com/abc-defg-hij" target="_blank" class="contact-action">Start Google Meet</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resources Section -->
+    <div class="resources-section">
+      <div class="section-header">
+        <h2><i class="fas fa-book"></i> Helpful Resources</h2>
+      </div>
+
+      <div class="resources-grid">
+        <div class="resource-card">
+          <div class="resource-icon">
+            <i class="fas fa-file-pdf"></i>
+          </div>
+          <h3 class="resource-name">Plumbing Manuals</h3>
+          <p class="resource-desc">Download comprehensive guides for various plumbing systems and fixtures.</p>
+        </div>
+
+        <div class="resource-card">
+          <div class="resource-icon">
+            <i class="fas fa-tools"></i>
+          </div>
+          <h3 class="resource-name">Tool Guides</h3>
+          <p class="resource-desc">Learn about essential plumbing tools and how to use them effectively.</p>
+        </div>
+
+        <div class="resource-card">
+          <div class="resource-icon">
+            <i class="fas fa-clipboard-list"></i>
+          </div>
+          <h3 class="resource-name">Checklists</h3>
+          <p class="resource-desc">Printable checklists for installation, maintenance, and troubleshooting.</p>
+        </div>
+
+        <div class="resource-card">
+          <div class="resource-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <h3 class="resource-name">Troubleshooting Guides</h3>
+          <p class="resource-desc">Step-by-step instructions to diagnose and fix common plumbing problems.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Community Section -->
+    <div class="community-section">
+      <div class="section-header">
+        <h2><i class="fas fa-users"></i> Community Support</h2>
+      </div>
+
+      <div class="community-grid">
+        <!-- Facebook -->
+        <div class="community-card">
+          <div class="community-icon">
+            <i class="fab fa-facebook"></i>
+          </div>
+          <h3 class="community-name">Facebook Group</h3>
+          <p class="community-desc">
+            Join our active community of plumbing professionals and enthusiasts for discussions and advice.
+          </p>
+          <a href="https://www.facebook.com/groups/plumbingcommunity" target="_blank" class="community-btn">
+            Join Group
+          </a>
+        </div>
+
+        <!-- Reddit -->
+        <div class="community-card">
+          <div class="community-icon">
+            <i class="fab fa-reddit"></i>
+          </div>
+          <h3 class="community-name">Reddit Community</h3>
+          <p class="community-desc">
+            Participate in our subreddit for plumbing tips, tricks, and shared experiences.
+          </p>
+          <a href="https://www.reddit.com/r/plumbing/" target="_blank" class="community-btn">
+            Visit Subreddit
+          </a>
+        </div>
+
+        <!-- Training Workshops (Demo Link for now) -->
+        <div class="community-card">
+          <div class="community-icon">
+            <i class="fas fa-graduation-cap"></i>
+          </div>
+          <h3 class="community-name">Training Workshops</h3>
+          <p class="community-desc">
+            Attend our monthly workshops to learn new skills and techniques from experts.
+          </p>
+          <a href="#" class="community-btn" onclick="alert('Training schedule coming soon!')">
+            View Schedule
+          </a>
+        </div>
+
+        <!-- Local Meetups -->
+        <div class="community-card">
+          <div class="community-icon">
+            <i class="fas fa-handshake"></i>
+          </div>
+          <h3 class="community-name">Local Meetups</h3>
+          <p class="community-desc">
+            Connect with local plumbing professionals for networking and knowledge sharing.
+          </p>
+          <a href="#" class="community-btn" onclick="alert('Find local meetups in your area!')">
+            Find Events
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Emergency Section -->
+    <div class="emergency-section">
+      <div class="emergency-content">
+        <div class="emergency-icon">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h2 class="emergency-title">24/7 Emergency Support</h2>
+        <p class="emergency-desc">
+          For urgent plumbing emergencies that require immediate attention, our team is available around the clock to
+          assist you with burst pipes, severe leaks, and other critical situations.
+        </p>
+        <a href="tel:+15559117586" class="emergency-btn">
+          <i class="fas fa-phone-alt"></i> Call Emergency Hotline: (555) 911-PLUM
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    /* ===============================
+       FAQ ACCORDION FUNCTIONALITY
+    ===============================*/
+    const faqItems = document.querySelectorAll('.faq-item');
+    faqItems.forEach(item => {
+      const question = item.querySelector('.faq-question');
+      question.addEventListener('click', () => {
+        // Close all other items
+        faqItems.forEach(otherItem => {
+          if (otherItem !== item) {
+            otherItem.classList.remove('active');
+          }
+        });
+        // Toggle current item
+        item.classList.toggle('active');
+      });
+    });
+
+    /* ===============================
+       VIDEO CARD CLICK FUNCTIONALITY
+    ===============================*/
+    const videoCards = document.querySelectorAll('.video-card');
+    videoCards.forEach(card => {
+      card.addEventListener('click', function () {
+        const videoTitle = this.querySelector('.video-title').textContent;
+        console.log('Playing video:', videoTitle);
+        // In a real application, you would load the actual video
+        document.getElementById('tutorialModal').style.display = 'flex';
+      });
+    });
+
+    /* ===============================
+       KNOWLEDGE CARD CLICK FUNCTIONALITY
+    ===============================*/
+    const knowledgeCards = document.querySelectorAll('.knowledge-card');
+    knowledgeCards.forEach(card => {
+      card.addEventListener('click', function () {
+        const knowledgeTitle = this.querySelector('.knowledge-title').textContent;
+        console.log('Opening knowledge base:', knowledgeTitle);
+        alert(`Opening: ${knowledgeTitle}`);
+      });
+    });
+
+    /* ===============================
+       RESOURCE CARD CLICK FUNCTIONALITY
+    ===============================*/
+    const resourceCards = document.querySelectorAll('.resource-card');
+    resourceCards.forEach(card => {
+      card.addEventListener('click', function () {
+        const resourceName = this.querySelector('.resource-name').textContent;
+        console.log('Opening resource:', resourceName);
+        alert(`Downloading: ${resourceName}`);
+      });
+    });
+
+    /* ===============================
+       SUPPORT OPTION CARDS FUNCTIONALITY
+    ===============================*/
+    const optionCards = document.querySelectorAll('.option-card');
+    optionCards.forEach(card => {
+      card.addEventListener('click', function () {
+        const optionName = this.querySelector('.option-name').textContent;
+        console.log('Selected option:', optionName);
+
+        // Scroll to tutorials section when clicked
+        if (optionName === 'Video Tutorials') {
+          document.querySelector('.video-tutorials')?.scrollIntoView({
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+
+    /* ===============================
+       MODALS FUNCTIONALITY
+    ===============================*/
+    const modals = {
+      tutorials: document.getElementById('tutorialModal'),
+      docs: document.getElementById('docsModal'),
+      forum: document.getElementById('forumModal'),
+      diy: document.getElementById('diyModal')
+    };
+
+    const openBtns = {
+      tutorials: document.getElementById('openTutorials'),
+      docs: document.getElementById('openDocs'),
+      forum: document.getElementById('openForum'),
+      diy: document.getElementById('openDIY')
+    };
+
+    const closes = document.querySelectorAll('.close');
+
+    // Open modals
+    if (openBtns.tutorials)
+      openBtns.tutorials.onclick = () => modals.tutorials.style.display = 'flex';
+    if (openBtns.docs)
+      openBtns.docs.onclick = () => modals.docs.style.display = 'flex';
+    if (openBtns.forum)
+      openBtns.forum.onclick = () => modals.forum.style.display = 'flex';
+    if (openBtns.diy)
+      openBtns.diy.onclick = () => modals.diy.style.display = 'flex';
+
+    // Close modals
+    closes.forEach(c => {
+      c.onclick = () => {
+        const modal = c.closest('.modal');
+        modal.style.display = 'none';
+        const video = modal.querySelector('video');
+        if (video) video.pause(); // Auto pause video when closed
+      };
+    });
+
+    // Close modal when clicking outside
+    window.onclick = function (e) {
+      Object.values(modals).forEach(m => {
+        if (e.target === m) {
+          m.style.display = 'none';
+          const video = m.querySelector('video');
+          if (video) video.pause();
+        }
+      });
+    };
+
+    // Fullscreen for video
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    if (fullscreenBtn) {
+      fullscreenBtn.onclick = () => {
+        const video = document.getElementById('tutorialVideo');
+        if (video.requestFullscreen) video.requestFullscreen();
+      };
+    }
+
+    /* ===============================
+       SCROLL ANIMATION ON VIEW
+    ===============================*/
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.1
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animation = 'fadeIn 0.6s ease forwards';
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    // Observe sections
+    document.querySelectorAll(
+      '.support-options, .video-tutorials, .faq-section, .contact-options, .resources-section, .community-section, .emergency-section, .stats-section, .knowledge-section'
+    ).forEach(section => observer.observe(section));
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const username = "{{ user }}";
+    const chatBox = document.querySelector(".chat-box");
+    if (chatBox) {
+      const msg = document.createElement("div");
+      msg.classList.add("message");
+      msg.textContent = `👋 Welcome ${username}! Start chatting below.`;
+      chatBox.prepend(msg);
+    }
+  });
+</script>
+
+{% endblock %}

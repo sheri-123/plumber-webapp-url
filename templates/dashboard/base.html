@@ -1,0 +1,464 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>NexPlumb Dashboard</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+  <div class="app">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <i class="fas fa-faucet brand-icon"></i>
+          <span>NexPlumb</span>
+        </div>
+        <input id="nav-search" class="nav-search" placeholder="Search menu...">
+      </div>
+
+      <ul id="nav-list" class="nav-list">
+        <h5>Home</h5>
+        <li class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <a href="{% url 'dashboard:dashboard' %}" class="nav-link">
+            <i class="fas fa-th-large"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item {% if request.resolver_match.url_name == 'users' %}active{% endif %}">
+          <a href="{% url 'users:users' %}" class="nav-link">
+            <i class="fas fa-users"></i>
+            <span>Users</span>
+          </a>
+        </li>
+        <li class="nav-item {% if request.resolver_match.url_name == 'services' %}active{% endif %}">
+          <a href="{% url 'services:services' %}" class="nav-link">
+            <i class="fas fa-concierge-bell"></i>
+            <span>Services</span>
+          </a>
+        </li>
+        <li class="nav-item {% if request.resolver_match.url_name == 'bookings' %}active{% endif %}">
+          <a href="{% url 'bookings:bookings' %}" class="nav-link">
+            <i class="fas fa-calendar-check"></i>
+            <span>Bookings</span>
+          </a>
+        </li>
+        <li class="nav-item {% if request.resolver_match.url_name == 'projects' %}active{% endif %}">
+          <a href="{% url 'projects:projects' %}" class="nav-link">
+            <i class="fas fa-tasks"></i>
+            <span>Projects</span>
+          </a>
+        </li>
+
+        <h5>Business</h5>
+        <li class="nav-item {% if request.resolver_match.url_name == 'earnings' %}active{% endif %}">
+          <a href="{% url 'earnings:earnings' %}" class="nav-link">
+            <i class="fas fa-chart-line"></i>
+            <span>Earnings</span>
+          </a>
+        </li>
+        <li class="nav-item {% if request.resolver_match.url_name == 'categories' %}active{% endif %}">
+          <a href="{% url 'categories:categories' %}" class="nav-link">
+            <i class="fas fa-tags"></i>
+            <span>Categories</span>
+          </a>
+        </li>
+        <li class="nav-item {% if request.resolver_match.url_name == 'promotions' %}active{% endif %}">
+          <a href="{% url 'promotions:promotions' %}" class="nav-link">
+            <i class="fas fa-percentage"></i>
+            <span>Promotions</span>
+          </a>
+        </li>
+        <li class="nav-item {% if request.resolver_match.url_name == 'vendors' %}active{% endif %}">
+          <a href="{% url 'vendors:vendors' %}" class="nav-link">
+            <i class="fas fa-truck"></i>
+            <span>Vendors</span>
+          </a>
+        </li>
+        <li class="nav-item {% if request.resolver_match.url_name == 'payments' %}active{% endif %}">
+          <a href="{% url 'payments:payments' %}" class="nav-link">
+            <i class="fas fa-credit-card"></i>
+            <span>Payments</span>
+          </a>
+        </li>
+
+        <h5>Management</h5>
+        <li class="nav-item {% if request.resolver_match.url_name == 'chat' %}active{% endif %}">
+          <a href="{% url 'chat:chat' %}" class="nav-link">
+            <i class="fas fa-comments"></i>
+            <span>Chat</span>
+          </a>
+        </li>
+        <li class="nav-item {% if request.resolver_match.url_name == 'maps' %}active{% endif %}">
+          <a href="{% url 'maps:maps' %}" class="nav-link">
+            <i class="fas fa-map-marked-alt"></i>
+            <span>Maps</span>
+          </a>
+        </li>
+        <li class="nav-item {% if request.resolver_match.url_name == 'inventory' %}active{% endif %}">
+          <a href="{% url 'inventory:inventory' %}" class="nav-link">
+            <i class="fas fa-boxes"></i>
+            <span>Inventory</span>
+          </a>
+        </li>
+        <li class="nav-item {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+          <a href="{% url 'reports:reports' %}" class="nav-link">
+            <i class="fas fa-chart-pie"></i>
+            <span>Reports</span>
+          </a>
+        </li>
+
+        <h5>Administration</h5>
+        <li class="nav-item {% if request.resolver_match.url_name == 'support' %}active{% endif %}">
+          <a href="{% url 'support:support' %}" class="nav-link">
+            <i class="fas fa-headset"></i>
+            <span>Support</span>
+          </a>
+        </li>
+        <li class="nav-item {% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+          <a href="{% url 'settings:settings' %}" class="nav-link">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+          </a>
+        </li>
+        <li class="nav-item {% if request.resolver_match.url_name == 'help' %}active{% endif %}">
+          <a href="{% url 'help:help' %}" class="nav-link">
+            <i class="fas fa-question-circle"></i>
+            <span>Help & Center</span>
+          </a>
+        </li>
+        <li class="nav-item logout {% if request.resolver_match.url_name == 'logout' %}active{% endif %}">
+          <a href="{% url 'users:logout' %}" class="nav-link">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+          </a>
+        </li>
+      </ul>
+
+      <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="mobile-menu-toggle" id="mobileMenuToggle">
+          <i class="fas fa-bars"></i>
+        </div>
+        
+        <div class="breadcrumb">
+          {% block breadcrumb %}
+          <a href="{% url 'home' %}">Home</a>
+          {% endblock %}
+        </div>
+
+        <div class="header-icons">
+          <!-- Appearance icon -->
+          <div class="icon-btn" id="appearanceToggle">
+            <i class="fas fa-palette"></i>
+
+            <!-- Appearance dropdown -->
+            <div class="dropdown-menu appearance-dropdown">
+              <div class="appearance-header">Theme</div>
+              <div class="theme-selector">
+                <div class="theme-option theme-default active" data-theme="default" title="Default Theme"></div>
+                <div class="theme-option theme-light" data-theme="light" title="Light Theme"></div>
+                <div class="theme-option theme-water" data-theme="water" title="Water Theme"></div>
+                <div class="theme-option theme-military" data-theme="military" title="Military Theme"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifications icon -->
+          <div class="icon-btn" id="notificationsToggle">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge">3</span>
+
+            <!-- Notifications dropdown -->
+            <div class="dropdown-menu notifications-dropdown">
+              <div class="notifications-header">
+                <h3>Notifications</h3>
+                <button class="clear-btn">Clear All</button>
+              </div>
+
+              <div class="notification-item unread">
+                <div class="notification-content">
+                  <strong>New booking request</strong> from John Doe
+                </div>
+                <div class="notification-time">
+                  <i class="far fa-clock"></i>
+                  Today, 10:30 AM
+                </div>
+                <div class="notification-actions">
+                  <button>Mark as read</button>
+                  <button>View</button>
+                </div>
+              </div>
+
+              <div class="notification-item">
+                <div class="notification-content">
+                  Payment received for project #3245
+                </div>
+                <div class="notification-time">
+                  <i class="far fa-clock"></i>
+                  Yesterday, 3:45 PM
+                </div>
+                <div class="notification-actions">
+                  <button>View</button>
+                </div>
+              </div>
+
+              <div class="notification-item">
+                <div class="notification-content">
+                  <strong>Reminder:</strong> Meeting with client at 2 PM
+                </div>
+                <div class="notification-time">
+                  <i class="far fa-clock"></i>
+                  May 15, 9:15 AM
+                </div>
+                <div class="notification-actions">
+                  <button>Dismiss</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- WhatsApp icon -->
+          <a href="https://wa.me/yourphonenumber" class="icon-btn" target="_blank">
+            <i class="fab fa-whatsapp"></i>
+          </a>
+
+          <!-- Profile dropdown -->
+          <div class="profile-dropdown">
+            <div class="profile-btn" id="profileToggle">
+              <div class="avatar" id="userAvatar">
+                <i class="fas fa-user"></i>
+              </div>
+              <span class="username">{{ request.user.get_full_name|default:request.user.username }}</span>
+              <i class="fas fa-chevron-down"></i>
+            </div>
+
+            <div class="dropdown-menu">
+              <div class="dropdown-header">
+                <div class="avatar" id="dropdownAvatar">
+                  <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info">
+                  <h4>{{ request.user.get_full_name|default:request.user.username }}</h4>
+                  <p>{{ request.user.email }}</p>
+                </div>
+              </div>
+
+              <div class="dropdown-item">
+                <i class="fas fa-user-edit"></i>
+                <span>Edit Profile</span>
+              </div>
+
+              <div class="dropdown-item">
+                <i class="fas fa-camera"></i>
+                <span onclick="document.getElementById('avatarUpload').click()">Upload Photo</span>
+                <input type="file" id="avatarUpload" class="avatar-upload" accept="image/*">
+              </div>
+
+              <div class="dropdown-item">
+                <i class="fas fa-sliders-h"></i>
+                <span>Account Settings</span>
+              </div>
+
+              <div class="dropdown-item logout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span><a href="{% url 'users:logout' %}">Logout</a></span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Sidebar toggle functionality
+    const sidebar = document.getElementById('sidebar');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+
+    sidebarToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+      const icon = sidebarToggle.querySelector('i');
+      if (sidebar.classList.contains('collapsed')) {
+        icon.classList.remove('fa-chevron-left');
+        icon.classList.add('fa-chevron-right');
+      } else {
+        icon.classList.remove('fa-chevron-right');
+        icon.classList.add('fa-chevron-left');
+      }
+    });
+
+    // Mobile menu toggle
+    mobileMenuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('mobile-open');
+    });
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth < 992 && 
+          !sidebar.contains(e.target) && 
+          !mobileMenuToggle.contains(e.target) &&
+          sidebar.classList.contains('mobile-open')) {
+        sidebar.classList.remove('mobile-open');
+      }
+    });
+
+    // Dropdown functionality
+    const profileToggle = document.getElementById('profileToggle');
+    const profileDropdown = document.querySelector('.profile-dropdown .dropdown-menu');
+
+    profileToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      profileDropdown.classList.toggle('show');
+
+      // Close other dropdowns
+      document.querySelectorAll('.dropdown-menu').forEach(menu => {
+        if (menu !== profileDropdown && menu.classList.contains('show')) {
+          menu.classList.remove('show');
+        }
+      });
+    });
+
+    // Notifications dropdown
+    const notificationsToggle = document.getElementById('notificationsToggle');
+    const notificationsDropdown = document.querySelector('.notifications-dropdown');
+
+    notificationsToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      notificationsDropdown.classList.toggle('show');
+
+      // Close other dropdowns
+      document.querySelectorAll('.dropdown-menu').forEach(menu => {
+        if (menu !== notificationsDropdown && menu.classList.contains('show')) {
+          menu.classList.remove('show');
+        }
+      });
+    });
+
+    // Appearance dropdown
+    const appearanceToggle = document.getElementById('appearanceToggle');
+    const appearanceDropdown = document.querySelector('.appearance-dropdown');
+
+    appearanceToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      appearanceDropdown.classList.toggle('show');
+
+      // Close other dropdowns
+      document.querySelectorAll('.dropdown-menu').forEach(menu => {
+        if (menu !== appearanceDropdown && menu.classList.contains('show')) {
+          menu.classList.remove('show');
+        }
+      });
+    });
+
+    // Theme switching functionality
+    const themeOptions = document.querySelectorAll('.theme-option');
+
+    themeOptions.forEach(option => {
+      option.addEventListener('click', () => {
+        const theme = option.getAttribute('data-theme');
+        document.body.setAttribute('data-theme', theme);
+
+        // Update active state
+        themeOptions.forEach(opt => opt.classList.remove('active'));
+        option.classList.add('active');
+
+        // Close dropdowns
+        document.querySelectorAll('.dropdown-menu').forEach(menu => {
+          menu.classList.remove('show');
+        });
+      });
+    });
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.dropdown-menu') && !e.target.closest('.profile-btn') &&
+        !e.target.closest('.icon-btn')) {
+        document.querySelectorAll('.dropdown-menu').forEach(menu => {
+          menu.classList.remove('show');
+        });
+      }
+    });
+
+    // Notification actions
+    const clearBtn = document.querySelector('.clear-btn');
+    const notificationItems = document.querySelectorAll('.notification-item');
+
+    clearBtn.addEventListener('click', () => {
+      notificationItems.forEach(item => {
+        item.remove();
+      });
+
+      // Update badge count
+      document.querySelector('.notification-badge').textContent = '0';
+    });
+
+    // Mark as read functionality
+    document.querySelectorAll('.notification-actions button').forEach(button => {
+      button.addEventListener('click', function () {
+        if (this.textContent === 'Mark as read') {
+          this.closest('.notification-item').classList.remove('unread');
+          // Update badge count
+          const badge = document.querySelector('.notification-badge');
+          badge.textContent = parseInt(badge.textContent) - 1;
+        }
+      });
+    });
+
+    // Avatar upload functionality
+    const avatarUpload = document.getElementById('avatarUpload');
+    const userAvatar = document.getElementById('userAvatar');
+    const dropdownAvatar = document.getElementById('dropdownAvatar');
+
+    avatarUpload.addEventListener('change', function () {
+      if (this.files && this.files[0]) {
+        const reader = new FileReader();
+
+        reader.onload = function (e) {
+          // Remove the icon and add the image
+          userAvatar.innerHTML = '';
+          dropdownAvatar.innerHTML = '';
+
+          const img1 = document.createElement('img');
+          img1.src = e.target.result;
+          userAvatar.appendChild(img1);
+
+          const img2 = document.createElement('img');
+          img2.src = e.target.result;
+          dropdownAvatar.appendChild(img2);
+        }
+
+        reader.readAsDataURL(this.files[0]);
+
+        // Close the dropdown
+        profileDropdown.classList.remove('show');
+      }
+    });
+
+    // Handle window resize
+    window.addEventListener('resize', function() {
+      if (window.innerWidth >= 992) {
+        sidebar.classList.remove('mobile-open');
+      }
+    });
+  </script>
+</body>
+
+</html>

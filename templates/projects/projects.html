@@ -1,0 +1,1389 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --bg: #0f1724;
+        --panel: #0b1220;
+        --muted: #9aa4b2;
+        --accent: #00c2a8;
+        --accent-2: #5b7fff;
+        --glass: rgba(255, 255, 255, 0.04);
+        --text-primary: #e6eef6;
+        --text-secondary: #94a3b8;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --info: #3b82f6;
+        --border-radius: 12px;
+        --transition: all 0.3s ease;
+        --header-height: 70px;
+        --purple: #8B5CF6;
+        --pink: #EC4899;
+        --cyan: #06B6D4;
+    }
+
+    /* Light Theme */
+    [data-theme="light"] {
+        --bg: #f8fafc;
+        --panel: #ffffff;
+        --muted: #64748b;
+        --text-primary: #1e293b;
+        --text-secondary: #475569;
+        --glass: rgba(0, 0, 0, 0.04);
+    }
+
+    /* Water Theme */
+    [data-theme="water"] {
+        --bg: #0a2e36;
+        --panel: #083038;
+        --accent: #27fbdf;
+        --accent-2: #14ccb6;
+        --text-primary: #e6eef6;
+        --text-secondary: #8fbbbd;
+    }
+
+    /* Military Theme */
+    [data-theme="military"] {
+        --bg: #2d4a2d;
+        --panel: #223622;
+        --accent: #9eb467;
+        --accent-2: #7d8c4a;
+        --text-primary: #e6eef6;
+        --text-secondary: #a8b89a;
+    }
+
+    .projects-container {
+        padding: 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .section-header {
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--glass);
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        color: var(--text-primary);
+        margin-bottom: 5px;
+    }
+
+    .section-subtitle {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: var(--accent);
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: var(--accent);
+        margin: 10px 0;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .stat-change {
+        display: flex;
+        align-items: center;
+        margin-top: 10px;
+        font-size: 0.85rem;
+    }
+
+    .change-positive {
+        color: var(--success);
+    }
+
+    .change-negative {
+        color: var(--danger);
+    }
+
+    .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .project-card {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+    }
+
+    .project-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .project-image {
+        height: 200px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .project-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .project-card:hover .project-image img {
+        transform: scale(1.05);
+    }
+
+    .project-status {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .status-completed {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--success);
+    }
+
+    .status-progress {
+        background: rgba(59, 130, 246, 0.15);
+        color: var(--info);
+    }
+
+    .status-pending {
+        background: rgba(245, 158, 11, 0.15);
+        color: var(--warning);
+    }
+
+    .status-delayed {
+        background: rgba(239, 68, 68, 0.15);
+        color: var(--danger);
+    }
+
+    .project-content {
+        padding: 20px;
+    }
+
+    .project-title {
+        font-size: 1.2rem;
+        color: var(--text-primary);
+        margin-bottom: 10px;
+    }
+
+    .project-description {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+        line-height: 1.5;
+    }
+
+    .project-details {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        padding: 10px 0;
+        border-top: 1px solid var(--glass);
+        border-bottom: 1px solid var(--glass);
+    }
+
+    .project-detail {
+        text-align: center;
+    }
+
+    .detail-value {
+        font-weight: bold;
+        color: var(--text-primary);
+        font-size: 1.1rem;
+    }
+
+    .detail-label {
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+    }
+
+    .project-timeline {
+        margin: 15px 0;
+    }
+
+    .timeline-header {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+    }
+
+    .timeline-bar {
+        height: 8px;
+        background: var(--glass);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .timeline-progress {
+        height: 100%;
+        border-radius: 4px;
+        background: var(--accent);
+        transition: width 0.5s ease;
+    }
+
+    .project-team {
+        display: flex;
+        align-items: center;
+        margin-top: 15px;
+    }
+
+    .team-members {
+        display: flex;
+        margin-right: 15px;
+    }
+
+    .team-member {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 2px solid var(--panel);
+        margin-left: -10px;
+    }
+
+    .team-member:first-child {
+        margin-left: 0;
+    }
+
+    .team-member img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .team-count {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+
+    .project-actions {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 15px;
+    }
+
+    .btn {
+        padding: 8px 15px;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition);
+        border: none;
+    }
+
+    .btn-primary {
+        background: var(--accent);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--accent-2);
+    }
+
+    .btn-secondary {
+        background: var(--glass);
+        color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .projects-categories {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .category-card {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+        text-align: center;
+    }
+
+    .category-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .category-icon {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        color: var(--accent);
+    }
+
+    .category-title {
+        font-size: 1.1rem;
+        color: var(--text-primary);
+        margin-bottom: 10px;
+    }
+
+    .category-count {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    .upcoming-projects {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .upcoming-header {
+        margin-bottom: 20px;
+        color: var(--text-primary);
+    }
+
+    .upcoming-item {
+        padding: 15px;
+        border-bottom: 1px solid var(--glass);
+        transition: var(--transition);
+    }
+
+    .upcoming-item:last-child {
+        border-bottom: none;
+    }
+
+    .upcoming-item:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .upcoming-title {
+        font-weight: 500;
+        color: var(--text-primary);
+        margin-bottom: 5px;
+    }
+
+    .upcoming-details {
+        display: flex;
+        justify-content: space-between;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .project-timeline-section {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .timeline-header {
+        margin-bottom: 20px;
+        color: var(--text-primary);
+    }
+
+    .timeline-container {
+        position: relative;
+        padding-left: 30px;
+    }
+
+    .timeline-container::before {
+        content: '';
+        position: absolute;
+        left: 10px;
+        top: 0;
+        height: 100%;
+        width: 2px;
+        background: var(--glass);
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 25px;
+    }
+
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: -30px;
+        top: 5px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--accent);
+    }
+
+    .timeline-date {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-bottom: 5px;
+    }
+
+    .timeline-content {
+        color: var(--text-primary);
+    }
+
+    .client-testimonials {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .testimonials-header {
+        margin-bottom: 20px;
+        color: var(--text-primary);
+    }
+
+    .testimonials-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .testimonial-card {
+        background: var(--glass);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        transition: var(--transition);
+    }
+
+    .testimonial-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .testimonial-text {
+        color: var(--text-primary);
+        font-style: italic;
+        margin-bottom: 15px;
+        line-height: 1.5;
+    }
+
+    .testimonial-author {
+        display: flex;
+        align-items: center;
+    }
+
+    .author-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin-right: 10px;
+    }
+
+    .author-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .author-details {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .author-name {
+        color: var(--text-primary);
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    .author-project {
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+    }
+
+    .project-map {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .map-header {
+        margin-bottom: 20px;
+        color: var(--text-primary);
+    }
+
+    .map-container {
+        height: 300px;
+        background: var(--glass);
+        border-radius: var(--border-radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+    }
+
+    .project-resources {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .resources-header {
+        margin-bottom: 20px;
+        color: var(--text-primary);
+    }
+
+    .resources-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .resource-card {
+        background: var(--glass);
+        border-radius: var(--border-radius);
+        padding: 15px;
+        text-align: center;
+        transition: var(--transition);
+    }
+
+    .resource-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .resource-icon {
+        font-size: 2rem;
+        margin-bottom: 10px;
+        color: var(--accent);
+    }
+
+    .resource-name {
+        color: var(--text-primary);
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+
+    .resource-count {
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+    }
+
+    /* New Project Metrics Section */
+    .project-metrics {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .metric-card {
+        text-align: center;
+        padding: 15px;
+    }
+
+    .metric-value {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: var(--accent);
+        margin: 10px 0;
+    }
+
+    .metric-label {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    /* Enhanced Responsive Design */
+    @media (max-width: 1200px) {
+        .projects-container {
+            padding: 15px;
+        }
+        
+        .projects-grid {
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        }
+    }
+
+    @media (max-width: 1024px) {
+        .projects-grid {
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+        
+        .testimonials-grid {
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        }
+        
+        .resources-grid {
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .projects-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .project-details {
+            flex-wrap: wrap;
+        }
+
+        .project-detail {
+            flex: 0 0 50%;
+            margin-bottom: 10px;
+        }
+        
+        .projects-categories {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        }
+        
+        .testimonials-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .metrics-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .upcoming-details {
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .project-actions {
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .project-actions .btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .section-title {
+            font-size: 1.3rem;
+        }
+        
+        .stat-value {
+            font-size: 1.6rem;
+        }
+        
+        .project-title {
+            font-size: 1.1rem;
+        }
+        
+        .projects-categories {
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .category-card {
+            padding: 15px;
+        }
+        
+        .category-icon {
+            font-size: 2rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .project-detail {
+            flex: 0 0 100%;
+        }
+
+        .testimonials-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .resources-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .projects-categories {
+            grid-template-columns: 1fr;
+        }
+        
+        .metrics-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .projects-container {
+            padding: 10px;
+        }
+        
+        .section-header {
+            margin-bottom: 20px;
+        }
+        
+        .project-content {
+            padding: 15px;
+        }
+        
+        .stat-card {
+            padding: 15px;
+        }
+        
+        .upcoming-projects,
+        .project-timeline-section,
+        .client-testimonials,
+        .project-map,
+        .project-resources,
+        .project-metrics {
+            padding: 15px;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .projects-grid {
+            gap: 15px;
+        }
+        
+        .project-image {
+            height: 160px;
+        }
+        
+        .project-details {
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .project-detail {
+            flex: 0 0 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .resources-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'home' %}">Home</a> / Projects
+{% endblock %}
+
+{% block content %}
+<div class="projects-container">
+    <!-- Section 1: Project Statistics -->
+    <div class="section-header">
+        <h2 class="section-title">Projects Overview</h2>
+        <p class="section-subtitle">Summary of your plumbing projects and operations</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Active Projects</div>
+            <div class="stat-value">24</div>
+            <div class="stat-change change-positive">+6 from last week</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Completed Projects</div>
+            <div class="stat-value">156</div>
+            <div class="stat-change change-positive">+14% from last month</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Team Members</div>
+            <div class="stat-value">12</div>
+            <div class="stat-change change-positive">+4 new hires</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Satisfaction Rate</div>
+            <div class="stat-value">98.5%</div>
+            <div class="stat-change change-positive">+2.5% from last month</div>
+        </div>
+    </div>
+
+    <!-- New Section: Project Metrics -->
+    <div class="project-metrics">
+        <h3 class="resources-header">Project Performance Metrics</h3>
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-value">94%</div>
+                <div class="metric-label">On-Time Completion</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">$286K</div>
+                <div class="metric-label">Revenue This Quarter</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">3.2 Days</div>
+                <div class="metric-label">Avg. Project Duration</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">42</div>
+                <div class="metric-label">Emergency Calls</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: Project Categories -->
+    <div class="section-header">
+        <h2 class="section-title">Project Categories</h2>
+        <p class="section-subtitle">Types of plumbing projects we specialize in</p>
+    </div>
+
+    <div class="projects-categories">
+        <div class="category-card">
+            <div class="category-icon">🚰</div>
+            <div class="category-title">Residential Plumbing</div>
+            <div class="category-count">96 Projects</div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon">🏢</div>
+            <div class="category-title">Commercial Plumbing</div>
+            <div class="category-count">58 Projects</div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon">🚿</div>
+            <div class="category-title">Bathroom Remodeling</div>
+            <div class="category-count">42 Projects</div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon">🔥</div>
+            <div class="category-title">Water Heater Installation</div>
+            <div class="category-count">36 Projects</div>
+        </div>
+        
+        <div class="category-card">
+            <div class="category-icon">🚨</div>
+            <div class="category-title">Emergency Repairs</div>
+            <div class="category-count">67 Projects</div>
+        </div>
+        
+        <div class="category-card">
+            <div class="category-icon">🏭</div>
+            <div class="category-title">Industrial Plumbing</div>
+            <div class="category-count">23 Projects</div>
+        </div>
+    </div>
+
+    <!-- Section 3: Active Projects -->
+    <div class="section-header">
+        <h2 class="section-title">Active Projects</h2>
+        <p class="section-subtitle">Current plumbing projects in progress</p>
+    </div>
+
+    <div class="projects-grid">
+        <div class="project-card">
+            <div class="project-image">
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&q=80"
+                    alt="Bathroom Renovation">
+                <div class="project-status status-progress">In Progress</div>
+            </div>
+            <div class="project-content">
+                <h3 class="project-title">Modern Bathroom Renovation</h3>
+                <p class="project-description">Complete bathroom remodel with new fixtures, tiling, and plumbing system
+                    upgrade. Includes smart toilet installation and rainfall shower system.</p>
+
+                <div class="project-details">
+                    <div class="project-detail">
+                        <div class="detail-value">$4,200</div>
+                        <div class="detail-label">Budget</div>
+                    </div>
+                    <div class="project-detail">
+                        <div class="detail-value">14</div>
+                        <div class="detail-label">Days Left</div>
+                    </div>
+                    <div class="project-detail">
+                        <div class="detail-value">65%</div>
+                        <div class="detail-label">Complete</div>
+                    </div>
+                </div>
+
+                <div class="project-timeline">
+                    <div class="timeline-header">Project Progress</div>
+                    <div class="timeline-bar">
+                        <div class="timeline-progress" style="width: 65%"></div>
+                    </div>
+                </div>
+
+                <div class="project-team">
+                    <div class="team-members">
+                        <div class="team-member">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80"
+                                alt="Team Member">
+                        </div>
+                        <div class="team-member">
+                            <img src="https://images.unsplash.com/photo-1552058544-f2b08422138a?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80"
+                                alt="Team Member">
+                        </div>
+                    </div>
+                    <div class="team-count">2 Members</div>
+                </div>
+
+                <div class="project-actions">
+                    <button class="btn btn-primary">View Details</button>
+                    <button class="btn btn-secondary">Update Progress</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="project-card">
+            <div class="project-image">
+                <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&q=80"
+                    alt="Kitchen Plumbing">
+                <div class="project-status status-progress">In Progress</div>
+            </div>
+            <div class="project-content">
+                <h3 class="project-title">Kitchen Plumbing Upgrade</h3>
+                <p class="project-description">Complete kitchen plumbing overhaul with new sink installation and
+                    dishwasher hookup. Includes garbage disposal and instant hot water dispenser.</p>
+
+                <div class="project-details">
+                    <div class="project-detail">
+                        <div class="detail-value">$2,800</div>
+                        <div class="detail-label">Budget</div>
+                    </div>
+                    <div class="project-detail">
+                        <div class="detail-value">7</div>
+                        <div class="detail-label">Days Left</div>
+                    </div>
+                    <div class="project-detail">
+                        <div class="detail-value">85%</div>
+                        <div class="detail-label">Complete</div>
+                    </div>
+                </div>
+
+                <div class="project-timeline">
+                    <div class="timeline-header">Project Progress</div>
+                    <div class="timeline-bar">
+                        <div class="timeline-progress" style="width: 85%"></div>
+                    </div>
+                </div>
+
+                <div class="project-team">
+                    <div class="team-members">
+                        <div class="team-member">
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80"
+                                alt="Team Member">
+                        </div>
+                    </div>
+                    <div class="team-count">1 Member</div>
+                </div>
+
+                <div class="project-actions">
+                    <button class="btn btn-primary">View Details</button>
+                    <button class="btn btn-secondary">Update Progress</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="project-card">
+            <div class="project-image">
+                <img src="https://images.unsplash.com/photo-1620625515032-6e0b2a439c5b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&q=80"
+                    alt="Water Heater">
+                <div class="project-status status-pending">Pending</div>
+            </div>
+            <div class="project-content">
+                <h3 class="project-title">Tankless Water Heater Installation</h3>
+                <p class="project-description">Installation of new energy-efficient tankless water heater system for
+                    entire household. Includes gas line modification and ventilation system.</p>
+
+                <div class="project-details">
+                    <div class="project-detail">
+                        <div class="detail-value">$3,500</div>
+                        <div class="detail-label">Budget</div>
+                    </div>
+                    <div class="project-detail">
+                        <div class="detail-value">21</div>
+                        <div class="detail-label">Days Left</div>
+                    </div>
+                    <div class="project-detail">
+                        <div class="detail-value">15%</div>
+                        <div class="detail-label">Complete</div>
+                    </div>
+                </div>
+
+                <div class="project-timeline">
+                    <div class="timeline-header">Project Progress</div>
+                    <div class="timeline-bar">
+                        <div class="timeline-progress" style="width: 15%"></div>
+                    </div>
+                </div>
+
+                <div class="project-team">
+                    <div class="team-members">
+                        <div class="team-member">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80"
+                                alt="Team Member">
+                        </div>
+                        <div class="team-member">
+                            <img src="https://images.unsplash.com/photo-1552058544-f2b08422138a?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80"
+                                alt="Team Member">
+                        </div>
+                        <div class="team-member">
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80"
+                                alt="Team Member">
+                        </div>
+                    </div>
+                    <div class="team-count">3 Members</div>
+                </div>
+
+                <div class="project-actions">
+                    <button class="btn btn-primary">View Details</button>
+                    <button class="btn btn-secondary">Update Progress</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- New Project Card -->
+        <div class="project-card">
+            <div class="project-image">
+                <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&q=80"
+                    alt="Pipe Replacement">
+                <div class="project-status status-delayed">Delayed</div>
+            </div>
+            <div class="project-content">
+                <h3 class="project-title">Commercial Pipe Replacement</h3>
+                <p class="project-description">Full replacement of corroded pipes in 5-story office building. Includes emergency backup system and water filtration installation.</p>
+
+                <div class="project-details">
+                    <div class="project-detail">
+                        <div class="detail-value">$15,800</div>
+                        <div class="detail-label">Budget</div>
+                    </div>
+                    <div class="project-detail">
+                        <div class="detail-value">-3</div>
+                        <div class="detail-label">Days Behind</div>
+                    </div>
+                    <div class="project-detail">
+                        <div class="detail-value">45%</div>
+                        <div class="detail-label">Complete</div>
+                    </div>
+                </div>
+
+                <div class="project-timeline">
+                    <div class="timeline-header">Project Progress</div>
+                    <div class="timeline-bar">
+                        <div class="timeline-progress" style="width: 45%"></div>
+                    </div>
+                </div>
+
+                <div class="project-team">
+                    <div class="team-members">
+                        <div class="team-member">
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80"
+                                alt="Team Member">
+                        </div>
+                        <div class="team-member">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80"
+                                alt="Team Member">
+                        </div>
+                        <div class="team-member">
+                            <img src="https://images.unsplash.com/photo-1552058544-f2b08422138a?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80"
+                                alt="Team Member">
+                        </div>
+                        <div class="team-member">
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80"
+                                alt="Team Member">
+                        </div>
+                    </div>
+                    <div class="team-count">4 Members</div>
+                </div>
+
+                <div class="project-actions">
+                    <button class="btn btn-primary">View Details</button>
+                    <button class="btn btn-secondary">Update Progress</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 4: Upcoming Projects -->
+    <div class="upcoming-projects">
+        <h3 class="upcoming-header">Upcoming Projects</h3>
+
+        <div class="upcoming-item">
+            <div class="upcoming-title">Office Building Plumbing Inspection</div>
+            <div class="upcoming-details">
+                <span>123 Business Ave</span>
+                <span>Starts: Aug 25, 2023</span>
+                <span>Budget: $1,200</span>
+            </div>
+        </div>
+
+        <div class="upcoming-item">
+            <div class="upcoming-title">Apartment Complex Pipe Replacement</div>
+            <div class="upcoming-details">
+                <span>456 Residential Blvd</span>
+                <span>Starts: Sep 1, 2023</span>
+                <span>Budget: $8,500</span>
+            </div>
+        </div>
+
+        <div class="upcoming-item">
+            <div class="upcoming-title">Restaurant Kitchen Plumbing Upgrade</div>
+            <div class="upcoming-details">
+                <span>789 Food Street</span>
+                <span>Starts: Sep 5, 2023</span>
+                <span>Budget: $3,800</span>
+            </div>
+        </div>
+
+        <div class="upcoming-item">
+            <div class="upcoming-title">Historic Home Plumbing Restoration</div>
+            <div class="upcoming-details">
+                <span>321 Heritage Lane</span>
+                <span>Starts: Sep 12, 2023</span>
+                <span>Budget: $6,200</span>
+            </div>
+        </div>
+        
+        <div class="upcoming-item">
+            <div class="upcoming-title">Hotel Water System Maintenance</div>
+            <div class="upcoming-details">
+                <span>654 Hospitality Rd</span>
+                <span>Starts: Sep 18, 2023</span>
+                <span>Budget: $4,500</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 5: Project Timeline -->
+    <div class="project-timeline-section">
+        <h3 class="timeline-header">Recent Project Activity</h3>
+
+        <div class="timeline-container">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">Today, 2:30 PM</div>
+                <div class="timeline-content">Bathroom renovation project - fixtures installed successfully</div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">Today, 10:15 AM</div>
+                <div class="timeline-content">Kitchen plumbing upgrade - preliminary inspection completed</div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">Yesterday, 4:45 PM</div>
+                <div class="timeline-content">Materials delivered for office building project</div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">Aug 16, 2023, 3:20 PM</div>
+                <div class="timeline-content">Water heater installation project approved by client</div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">Aug 15, 2023, 11:30 AM</div>
+                <div class="timeline-content">Completed plumbing system overhaul for Smith residence</div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">Aug 14, 2023, 2:00 PM</div>
+                <div class="timeline-content">Emergency pipe repair completed at Johnson Manufacturing</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 6: Client Testimonials -->
+    <div class="client-testimonials">
+        <h3 class="testimonials-header">Client Testimonials</h3>
+
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="testimonial-text">
+                    "The team did an excellent job on our bathroom renovation. They were professional, clean, and
+                    completed the project ahead of schedule. Highly recommend their plumbing services!"
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar">
+                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80"
+                            alt="Sarah Johnson">
+                    </div>
+                    <div class="author-details">
+                        <span class="author-name">Sarah Johnson</span>
+                        <span class="author-project">Bathroom Renovation Project</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="testimonial-card">
+                <div class="testimonial-text">
+                    "We had a plumbing emergency in our restaurant kitchen, and they responded immediately. Fixed the
+                    issue with minimal disruption to our business. Great service!"
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar">
+                        <img src="https://images.unsplash.com/photo-1552058544-f2b08422138a?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80"
+                            alt="Michael Chen">
+                    </div>
+                    <div class="author-details">
+                        <span class="author-name">Michael Chen</span>
+                        <span class="author-project">Restaurant Plumbing Emergency</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="testimonial-card">
+                <div class="testimonial-text">
+                    "The tankless water heater installation was done perfectly. Our energy bills have decreased
+                    significantly, and we never run out of hot water. Thank you!"
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar">
+                        <img src="https://images.unsplash.com/photo-1567532939604-b6b5b0db1604?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80"
+                            alt="James Wilson">
+                    </div>
+                    <div class="author-details">
+                        <span class="author-name">James Wilson</span>
+                        <span class="author-project">Water Heater Installation</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card">
+                <div class="testimonial-text">
+                    "Outstanding work on our commercial building's plumbing system. The team worked efficiently and kept us informed throughout the entire process."
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar">
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80"
+                            alt="Robert Martinez">
+                    </div>
+                    <div class="author-details">
+                        <span class="author-name">Robert Martinez</span>
+                        <span class="author-project">Commercial Plumbing Overhaul</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 7: Project Map -->
+    <div class="project-map">
+        <h3 class="map-header">Project Locations</h3>
+        <div class="map-container">
+            <p>Interactive map showing project locations would be displayed here</p>
+        </div>
+    </div>
+
+    <!-- Section 8: Project Resources -->
+    <div class="project-resources">
+        <h3 class="resources-header">Project Resources</h3>
+
+        <div class="resources-grid">
+            <div class="resource-card">
+                <div class="resource-icon">📋</div>
+                <div class="resource-name">Project Plans</div>
+                <div class="resource-count">42 Files</div>
+            </div>
+
+            <div class="resource-card">
+                <div class="resource-icon">📷</div>
+                <div class="resource-name">Project Photos</div>
+                <div class="resource-count">243 Files</div>
+            </div>
+
+            <div class="resource-card">
+                <div class="resource-icon">📊</div>
+                <div class="resource-name">Reports</div>
+                <div class="resource-count">28 Files</div>
+            </div>
+
+            <div class="resource-card">
+                <div class="resource-icon">📝</div>
+                <div class="resource-name">Contracts</div>
+                <div class="resource-count">51 Files</div>
+            </div>
+            
+            <div class="resource-card">
+                <div class="resource-icon">💰</div>
+                <div class="resource-name">Invoices</div>
+                <div class="resource-count">67 Files</div>
+            </div>
+            
+            <div class="resource-card">
+                <div class="resource-icon">🛠️</div>
+                <div class="resource-name">Material Lists</div>
+                <div class="resource-count">35 Files</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

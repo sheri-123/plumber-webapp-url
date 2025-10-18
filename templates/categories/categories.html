@@ -1,0 +1,2490 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --bg: #0f1724;
+        --panel: #0b1220;
+        --muted: #9aa4b2;
+        --accent: #00c2a8;
+        --accent-2: #5b7fff;
+        --glass: rgba(255, 255, 255, 0.04);
+        --text-primary: #e6eef6;
+        --text-secondary: #94a3b8;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --info: #3b82f6;
+        --border-radius: 12px;
+        --transition: all 0.3s ease;
+        --header-height: 70px;
+        --purple: #8B5CF6;
+        --pink: #EC4899;
+        --cyan: #06B6D4;
+    }
+
+    /* Light Theme */
+    [data-theme="light"] {
+        --bg: #f8fafc;
+        --panel: #ffffff;
+        --muted: #64748b;
+        --text-primary: #1e293b;
+        --text-secondary: #475569;
+        --glass: rgba(0, 0, 0, 0.04);
+    }
+
+    /* Water Theme */
+    [data-theme="water"] {
+        --bg: #0a2e36;
+        --panel: #083038;
+        --accent: #27fbdf;
+        --accent-2: #14ccb6;
+        --text-primary: #e6eef6;
+        --text-secondary: #8fbbbd;
+    }
+
+    /* Military Theme */
+    [data-theme="military"] {
+        --bg: #2d4a2d;
+        --panel: #223622;
+        --accent: #9eb467;
+        --accent-2: #7d8c4a;
+        --text-primary: #e6eef6;
+        --text-secondary: #a8b89a;
+    }
+
+    /* FIX: Ensure proper width constraints and prevent horizontal overflow */
+    .categories-container {
+        padding: 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+        animation: fadeIn 0.8s ease-out;
+        width: 100%;
+        box-sizing: border-box;
+        overflow-x: hidden; /* Prevent horizontal scrolling on container */
+    }
+
+    /* FIX: Ensure all child elements respect container boundaries */
+    .categories-container * {
+        box-sizing: border-box;
+        max-width: 100%;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .section-header {
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--glass);
+        animation: slideInLeft 0.6s ease-out;
+        width: 100%;
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .section-title {
+        font-size: 2rem;
+        color: var(--text-primary);
+        margin-bottom: 10px;
+        font-weight: 700;
+        word-wrap: break-word;
+    }
+
+    .section-subtitle {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+        max-width: 600px;
+        word-wrap: break-word;
+    }
+
+    /* Category Cards Grid */
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 30px;
+        margin-bottom: 40px;
+        width: 100%;
+    }
+
+    .category-card {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+        position: relative;
+        animation: fadeInUp 0.6s ease-out;
+        animation-fill-mode: both;
+        width: 100%;
+    }
+
+    .category-card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .category-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .category-card:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .category-card:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .category-header {
+        height: 180px;
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .category-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .category-card:hover .category-image {
+        transform: scale(1.1);
+    }
+
+    .category-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: var(--accent);
+        color: white;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        z-index: 2;
+    }
+
+    .category-content {
+        padding: 25px;
+        width: 100%;
+    }
+
+    .category-title {
+        font-size: 1.4rem;
+        color: var(--text-primary);
+        margin-bottom: 12px;
+        font-weight: 600;
+        word-wrap: break-word;
+    }
+
+    .category-description {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        margin-bottom: 20px;
+        line-height: 1.6;
+        word-wrap: break-word;
+    }
+
+    .category-stats {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        padding: 15px 0;
+        border-top: 1px solid var(--glass);
+        border-bottom: 1px solid var(--glass);
+        width: 100%;
+    }
+
+    .category-stat {
+        text-align: center;
+        flex: 1;
+    }
+
+    .stat-value {
+        font-weight: 700;
+        color: var(--accent);
+        font-size: 1.3rem;
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+    }
+
+    .category-action {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        text-align: center;
+        font-size: 1rem;
+    }
+
+    .category-action:hover {
+        background: var(--accent-2);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Service Carousel - FIXED: Improved responsive behavior */
+    .services-carousel {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        margin-bottom: 40px;
+        box-shadow: var(--shadow);
+        position: relative;
+        animation: slideInRight 0.6s ease-out;
+        width: 100%;
+        overflow: hidden; /* Prevent content from overflowing */
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .carousel-header {
+        margin-bottom: 25px;
+        color: var(--text-primary);
+        font-size: 1.6rem;
+        font-weight: 600;
+        width: 100%;
+    }
+
+    .carousel-container {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 25px;
+        padding: 15px 5px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--accent) transparent;
+        width: 100%;
+    }
+
+    .carousel-container::-webkit-scrollbar {
+        height: 8px;
+    }
+
+    .carousel-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .carousel-container::-webkit-scrollbar-thumb {
+        background: var(--accent);
+        border-radius: 10px;
+    }
+
+    .carousel-item {
+        flex: 0 0 300px;
+        scroll-snap-align: start;
+        background: var(--glass);
+        border-radius: var(--border-radius);
+        padding: 25px;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+        min-width: 0; /* FIX: Allow flex items to shrink properly */
+    }
+
+    .carousel-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: var(--accent);
+    }
+
+    .carousel-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .carousel-icon {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        color: var(--accent);
+    }
+
+    .carousel-title {
+        color: var(--text-primary);
+        margin-bottom: 15px;
+        font-weight: 600;
+        font-size: 1.2rem;
+        word-wrap: break-word;
+    }
+
+    .carousel-description {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        margin-bottom: 15px;
+        word-wrap: break-word;
+    }
+
+    .carousel-price {
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    /* Popular Services */
+    .popular-services {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        margin-bottom: 40px;
+        box-shadow: var(--shadow);
+        animation: fadeIn 0.8s ease-out;
+        width: 100%;
+    }
+
+    .popular-header {
+        margin-bottom: 25px;
+        color: var(--text-primary);
+        font-size: 1.6rem;
+        font-weight: 600;
+        width: 100%;
+    }
+
+    .services-list {
+        list-style: none;
+        width: 100%;
+    }
+
+    .service-item {
+        display: flex;
+        align-items: center;
+        padding: 20px;
+        border-bottom: 1px solid var(--glass);
+        transition: var(--transition);
+        animation: fadeIn 0.6s ease-out;
+        animation-fill-mode: both;
+        width: 100%;
+    }
+
+    .service-item:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .service-item:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .service-item:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    .service-item:nth-child(4) {
+        animation-delay: 0.4s;
+    }
+
+    .service-item:nth-child(5) {
+        animation-delay: 0.5s;
+    }
+
+    .service-item:last-child {
+        border-bottom: none;
+    }
+
+    .service-item:hover {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 8px;
+        transform: translateX(5px);
+    }
+
+    .service-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        background: var(--glass);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 20px;
+        font-size: 1.8rem;
+        color: var(--accent);
+        flex-shrink: 0; /* FIX: Prevent icon from shrinking */
+    }
+
+    .service-info {
+        flex: 1;
+        min-width: 0; /* FIX: Allow text truncation */
+    }
+
+    .service-name {
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        word-wrap: break-word;
+    }
+
+    .service-meta {
+        display: flex;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        flex-wrap: wrap; /* FIX: Allow wrapping on small screens */
+    }
+
+    .service-jobs {
+        margin-right: 20px;
+        display: flex;
+        align-items: center;
+    }
+
+    .service-jobs::before {
+        content: '📊';
+        margin-right: 5px;
+    }
+
+    .service-time {
+        display: flex;
+        align-items: center;
+    }
+
+    .service-time::before {
+        content: '💰';
+        margin-right: 5px;
+    }
+
+    .service-rating {
+        display: flex;
+        align-items: center;
+        margin-left: auto;
+        flex-shrink: 0; /* FIX: Prevent rating from shrinking */
+    }
+
+    .rating-stars {
+        color: var(--warning);
+        margin-right: 8px;
+        font-size: 1.1rem;
+    }
+
+    /* Service Comparison - FIXED: Improved table responsiveness */
+    .service-comparison {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        margin-bottom: 40px;
+        box-shadow: var(--shadow);
+        animation: slideInLeft 0.6s ease-out;
+        width: 100%;
+        overflow-x: auto; /* Allow horizontal scrolling for table */
+    }
+
+    .comparison-header {
+        margin-bottom: 25px;
+        color: var(--text-primary);
+        font-size: 1.6rem;
+        font-weight: 600;
+        width: 100%;
+    }
+
+    .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        border-radius: 10px;
+        overflow: hidden;
+        min-width: 600px; /* FIX: Ensure table has minimum width */
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+        padding: 16px 20px;
+        text-align: left;
+        border-bottom: 1px solid var(--glass);
+        word-wrap: break-word;
+    }
+
+    .comparison-table th {
+        color: var(--text-primary);
+        font-weight: 600;
+        background: var(--glass);
+    }
+
+    .comparison-table td {
+        color: var(--text-secondary);
+    }
+
+    .comparison-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .comparison-table tr:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .comparison-highlight {
+        color: var(--accent) !important;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    /* Pricing Packages */
+    .pricing-packages {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        margin-bottom: 40px;
+        box-shadow: var(--shadow);
+        animation: fadeInUp 0.6s ease-out;
+        width: 100%;
+    }
+
+    .pricing-header {
+        margin-bottom: 25px;
+        color: var(--text-primary);
+        font-size: 1.6rem;
+        font-weight: 600;
+        width: 100%;
+    }
+
+    .packages-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 30px;
+        width: 100%;
+    }
+
+    .package-card {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        text-align: center;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--glass);
+        width: 100%;
+    }
+
+    .package-card.popular {
+        border: 2px solid var(--accent);
+        transform: scale(1.05);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .package-card.popular::before {
+        content: 'Most Popular';
+        position: absolute;
+        top: 20px;
+        right: -35px;
+        background: var(--accent);
+        color: white;
+        padding: 6px 35px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transform: rotate(45deg);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .package-card:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .package-card.popular:hover {
+        transform: scale(1.05) translateY(-10px);
+    }
+
+    .package-name {
+        color: var(--text-primary);
+        margin-bottom: 20px;
+        font-weight: 600;
+        font-size: 1.4rem;
+        word-wrap: break-word;
+    }
+
+    .package-price {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 5px;
+    }
+
+    .package-duration {
+        color: var(--text-secondary);
+        font-size: 1rem;
+        margin-bottom: 25px;
+    }
+
+    .package-features {
+        list-style: none;
+        margin-bottom: 30px;
+        text-align: left;
+        width: 100%;
+    }
+
+    .package-features li {
+        padding: 10px 0;
+        color: var(--text-secondary);
+        border-bottom: 1px solid var(--glass);
+        display: flex;
+        align-items: center;
+        word-wrap: break-word;
+    }
+
+    .package-features li:last-child {
+        border-bottom: none;
+    }
+
+    .package-features li::before {
+        content: '✓';
+        color: var(--success);
+        margin-right: 12px;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    .package-action {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        font-size: 1rem;
+    }
+
+    .package-action:hover {
+        background: var(--accent-2);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Service Stats */
+    .service-stats {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        margin-bottom: 40px;
+        box-shadow: var(--shadow);
+        animation: slideInRight 0.6s ease-out;
+        width: 100%;
+    }
+
+    .stats-header {
+        margin-bottom: 25px;
+        color: var(--text-primary);
+        font-size: 1.6rem;
+        font-weight: 600;
+        width: 100%;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 25px;
+        width: 100%;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 30px 20px;
+        background: var(--glass);
+        border-radius: 12px;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .stat-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: var(--accent);
+    }
+
+    .stat-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-icon {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        color: var(--accent);
+    }
+
+    .stat-value {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 1rem;
+    }
+
+    /* FAQ Section */
+    .faq-section {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        margin-bottom: 40px;
+        box-shadow: var(--shadow);
+        animation: fadeIn 0.8s ease-out;
+        width: 100%;
+    }
+
+    .faq-header {
+        margin-bottom: 25px;
+        color: var(--text-primary);
+        font-size: 1.6rem;
+        font-weight: 600;
+        width: 100%;
+    }
+
+    .faq-list {
+        list-style: none;
+        width: 100%;
+    }
+
+    .faq-item {
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--glass);
+        padding-bottom: 20px;
+        animation: fadeIn 0.6s ease-out;
+        animation-fill-mode: both;
+        width: 100%;
+    }
+
+    .faq-item:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .faq-item:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .faq-item:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    .faq-item:nth-child(4) {
+        animation-delay: 0.4s;
+    }
+
+    .faq-item:nth-child(5) {
+        animation-delay: 0.5s;
+    }
+
+    .faq-item:last-child {
+        margin-bottom: 0;
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .faq-question {
+        color: var(--text-primary);
+        font-weight: 600;
+        margin-bottom: 10px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        transition: var(--transition);
+        width: 100%;
+    }
+
+    .faq-question:hover {
+        color: var(--accent);
+    }
+
+    .faq-answer {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        padding-top: 10px;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+        width: 100%;
+        word-wrap: break-word;
+    }
+
+    .faq-item.active .faq-answer {
+        max-height: 500px;
+    }
+
+    .faq-item.active .faq-question span:last-child {
+        transform: rotate(45deg);
+    }
+
+    /* New Enhanced Sections */
+    .service-features {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        margin-bottom: 40px;
+        box-shadow: var(--shadow);
+        animation: fadeIn 0.8s ease-out;
+        width: 100%;
+    }
+
+    .features-header {
+        margin-bottom: 25px;
+        color: var(--text-primary);
+        font-size: 1.6rem;
+        font-weight: 600;
+        width: 100%;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        width: 100%;
+    }
+
+    .feature-item {
+        text-align: center;
+        padding: 25px;
+        background: var(--glass);
+        border-radius: 12px;
+        transition: var(--transition);
+        width: 100%;
+    }
+
+    .feature-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-icon {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        color: var(--accent);
+    }
+
+    .feature-title {
+        color: var(--text-primary);
+        margin-bottom: 10px;
+        font-weight: 600;
+        font-size: 1.2rem;
+        word-wrap: break-word;
+    }
+
+    .feature-desc {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        word-wrap: break-word;
+    }
+
+    .testimonials-section {
+        background: var(--panel);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        margin-bottom: 40px;
+        box-shadow: var(--shadow);
+        animation: slideInRight 0.6s ease-out;
+        width: 100%;
+    }
+
+    .testimonials-header {
+        margin-bottom: 25px;
+        color: var(--text-primary);
+        font-size: 1.6rem;
+        font-weight: 600;
+        width: 100%;
+    }
+
+    .testimonials-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+        width: 100%;
+    }
+
+    .testimonial-card {
+        background: var(--glass);
+        border-radius: 12px;
+        padding: 25px;
+        transition: var(--transition);
+        width: 100%;
+    }
+
+    .testimonial-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .testimonial-text {
+        color: var(--text-secondary);
+        font-style: italic;
+        margin-bottom: 20px;
+        line-height: 1.6;
+        word-wrap: break-word;
+    }
+
+    .testimonial-author {
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+
+    .author-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-weight: bold;
+        color: white;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    .author-info h4 {
+        color: var(--text-primary);
+        margin-bottom: 5px;
+        font-weight: 600;
+        word-wrap: break-word;
+    }
+
+    .author-info p {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        word-wrap: break-word;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    .modal-content {
+        background: var(--panel);
+        border-radius: 12px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        animation: slideInUp 0.4s ease-out;
+        margin: 20px; /* FIX: Add margin for small screens */
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        padding: 20px 25px;
+        border-bottom: 1px solid var(--glass);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+    }
+
+    .modal-title {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        word-wrap: break-word;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--text-secondary);
+        transition: var(--transition);
+        flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+        color: var(--danger);
+    }
+
+    .modal-body {
+        padding: 25px;
+        width: 100%;
+    }
+
+    .services-list-modal {
+        list-style: none;
+        width: 100%;
+    }
+
+    .service-item-modal {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        border-bottom: 1px solid var(--glass);
+        transition: var(--transition);
+        width: 100%;
+    }
+
+    .service-item-modal:last-child {
+        border-bottom: none;
+    }
+
+    .service-item-modal:hover {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 8px;
+    }
+
+    .service-icon-modal {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        background: var(--glass);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-size: 1.5rem;
+        color: var(--accent);
+        flex-shrink: 0;
+    }
+
+    .service-info-modal {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .service-name-modal {
+        color: var(--text-primary);
+        margin-bottom: 5px;
+        font-weight: 600;
+        word-wrap: break-word;
+    }
+
+    .service-desc-modal {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        word-wrap: break-word;
+    }
+
+    .service-price-modal {
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    /* Payment Modal */
+    .payment-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 100%;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .form-label {
+        margin-bottom: 8px;
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+
+    .form-input {
+        padding: 12px 15px;
+        border: 1px solid var(--glass);
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: var(--transition);
+        background: var(--panel);
+        color: var(--text-primary);
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-row {
+        display: flex;
+        gap: 15px;
+        width: 100%;
+    }
+
+    .form-row .form-group {
+        flex: 1;
+    }
+
+    .payment-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 10px;
+        width: 100%;
+    }
+
+    .btn {
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        border: none;
+        font-size: 1rem;
+        flex: 1;
+    }
+
+    .btn-primary {
+        background: var(--accent);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--accent-2);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-secondary {
+        background: var(--glass);
+        color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Success Modal */
+    .success-modal {
+        text-align: center;
+        padding: 40px 30px;
+        width: 100%;
+    }
+
+    .success-icon {
+        font-size: 4rem;
+        color: var(--success);
+        margin-bottom: 20px;
+    }
+
+    .success-title {
+        font-size: 1.8rem;
+        color: var(--text-primary);
+        margin-bottom: 15px;
+        font-weight: 600;
+        word-wrap: break-word;
+    }
+
+    .success-message {
+        color: var(--text-secondary);
+        margin-bottom: 30px;
+        line-height: 1.6;
+        word-wrap: break-word;
+    }
+
+    /* Enhanced Mobile Navigation */
+    .mobile-category-nav {
+        display: none;
+        margin-bottom: 20px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        width: 100%;
+    }
+
+    .mobile-category-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mobile-category-buttons {
+        display: flex;
+        gap: 10px;
+        padding: 10px 5px;
+        width: max-content; /* FIX: Allow horizontal scrolling for buttons */
+    }
+
+    .mobile-category-btn {
+        padding: 10px 20px;
+        background: var(--glass);
+        border: none;
+        border-radius: 25px;
+        color: var(--text-secondary);
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition);
+        white-space: nowrap;
+    }
+
+    .mobile-category-btn.active {
+        background: var(--accent);
+        color: white;
+    }
+
+    /* Enhanced Responsive Design - FIXED: Improved responsive behavior */
+    @media (max-width: 1200px) {
+        .categories-grid {
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+
+        .packages-grid {
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        }
+
+        .features-grid {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+    }
+
+    @media (max-width: 992px) {
+        .categories-grid {
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        }
+
+        .packages-grid {
+            grid-template-columns: 1fr;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .package-card.popular {
+            transform: scale(1);
+        }
+
+        .features-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .testimonials-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .service-meta {
+            flex-wrap: wrap;
+        }
+
+        .service-jobs {
+            margin-bottom: 5px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .categories-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .comparison-table {
+            display: block;
+            overflow-x: auto;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .service-meta {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .service-jobs {
+            margin-right: 0;
+            margin-bottom: 5px;
+        }
+
+        .service-rating {
+            margin-left: 0;
+            margin-top: 10px;
+        }
+
+        .form-row {
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .mobile-category-nav {
+            display: block;
+        }
+
+        .carousel-item {
+            flex: 0 0 280px;
+        }
+
+        .service-item {
+            flex-direction: column;
+            text-align: center;
+            padding: 25px 20px;
+        }
+
+        .service-icon {
+            margin-right: 0;
+            margin-bottom: 15px;
+        }
+
+        .service-info {
+            margin-bottom: 15px;
+        }
+
+        .service-rating {
+            justify-content: center;
+        }
+
+        /* FIX: Ensure proper spacing on mobile */
+        .categories-container {
+            padding: 15px;
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .categories-container {
+            padding: 15px;
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+        }
+
+        .section-subtitle {
+            font-size: 1rem;
+        }
+
+        .category-header {
+            height: 160px;
+        }
+
+        .carousel-item {
+            flex: 0 0 260px;
+            padding: 20px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .modal-content {
+            width: 95%;
+            margin: 20px;
+        }
+
+        .package-card {
+            padding: 20px;
+        }
+
+        .package-card.popular::before {
+            top: 15px;
+            right: -30px;
+            padding: 5px 30px;
+            font-size: 0.7rem;
+        }
+
+        .service-stats,
+        .popular-services,
+        .service-comparison,
+        .pricing-packages,
+        .service-features,
+        .testimonials-section,
+        .faq-section {
+            padding: 20px;
+        }
+
+        .carousel-header,
+        .popular-header,
+        .comparison-header,
+        .pricing-header,
+        .stats-header,
+        .features-header,
+        .testimonials-header,
+        .faq-header {
+            font-size: 1.4rem;
+        }
+
+        .payment-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .categories-container {
+            padding: 10px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+        }
+
+        .section-subtitle {
+            font-size: 1rem;
+        }
+
+        .category-content {
+            padding: 20px;
+        }
+
+        .category-stats {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .category-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-size: 1.1rem;
+        }
+
+        .carousel-container {
+            gap: 15px;
+            padding: 10px 5px;
+        }
+
+        .carousel-item {
+            flex: 0 0 240px;
+            padding: 15px;
+        }
+
+        .testimonial-card {
+            padding: 20px;
+        }
+
+        .author-avatar {
+            width: 40px;
+            height: 40px;
+            font-size: 1rem;
+        }
+
+        .mobile-category-buttons {
+            gap: 8px;
+        }
+
+        .mobile-category-btn {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .categories-grid {
+            gap: 20px;
+        }
+
+        .category-card {
+            margin: 0 5px;
+        }
+
+        .carousel-item {
+            flex: 0 0 220px;
+        }
+
+        .package-price {
+            font-size: 2rem;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+        }
+
+        .modal-body {
+            padding: 20px 15px;
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+        }
+    }
+
+    /* Touch device optimizations */
+    @media (hover: none) {
+        .category-card:hover {
+            transform: none;
+        }
+
+        .carousel-item:hover {
+            transform: none;
+        }
+
+        .service-item:hover {
+            transform: none;
+        }
+
+        .package-card:hover {
+            transform: none;
+        }
+
+        .package-card.popular:hover {
+            transform: scale(1.05);
+        }
+
+        .stat-item:hover {
+            transform: none;
+        }
+
+        .feature-item:hover {
+            transform: none;
+        }
+
+        .testimonial-card:hover {
+            transform: none;
+        }
+
+        .btn-primary:hover {
+            transform: none;
+        }
+
+        .category-action:hover {
+            transform: none;
+        }
+
+        .package-action:hover {
+            transform: none;
+        }
+    }
+
+    /* High contrast mode support */
+    @media (prefers-contrast: high) {
+        .category-card,
+        .services-carousel,
+        .popular-services,
+        .service-comparison,
+        .pricing-packages,
+        .service-stats,
+        .faq-section,
+        .service-features,
+        .testimonials-section {
+            border: 2px solid var(--accent);
+        }
+
+        .modal-content {
+            border: 3px solid var(--accent);
+        }
+    }
+
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
+    /* FIX: Additional responsive improvements */
+    html, body {
+        overflow-x: hidden; /* Prevent horizontal scrolling on body */
+        width: 100%;
+    }
+
+    /* Ensure all images are responsive */
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    /* Fix for flex items shrinking properly */
+    .service-item, 
+    .carousel-item, 
+    .feature-item, 
+    .stat-item, 
+    .testimonial-card {
+        min-width: 0;
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'home' %}">Home</a> / Categories
+{% endblock %}
+
+{% block content %}
+<div class="categories-container">
+    <!-- Mobile Category Navigation -->
+    <div class="mobile-category-nav">
+        <div class="mobile-category-buttons">
+            <button class="mobile-category-btn active" data-category="all">All Services</button>
+            <button class="mobile-category-btn" data-category="residential">Residential</button>
+            <button class="mobile-category-btn" data-category="commercial">Commercial</button>
+            <button class="mobile-category-btn" data-category="emergency">Emergency</button>
+            <button class="mobile-category-btn" data-category="maintenance">Maintenance</button>
+        </div>
+    </div>
+
+    <!-- Section 1: Service Categories -->
+    <div class="section-header">
+        <h2 class="section-title">Professional Plumbing Services</h2>
+        <p class="section-subtitle">Comprehensive plumbing solutions for residential, commercial, and emergency needs. Our certified plumbers deliver quality workmanship with guaranteed satisfaction.</p>
+    </div>
+
+    <div class="categories-grid">
+        <div class="category-card">
+            <div class="category-header">
+                <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80"
+                    alt="Residential Plumbing" class="category-image">
+                <div class="category-badge">Popular</div>
+            </div>
+            <div class="category-content">
+                <h3 class="category-title">Residential Plumbing</h3>
+                <p class="category-description">Complete plumbing solutions for homes, apartments, and residential properties. From minor repairs to major installations, we handle all your residential plumbing needs with expertise and care.</p>
+
+                <div class="category-stats">
+                    <div class="category-stat">
+                        <div class="stat-value">156</div>
+                        <div class="stat-label">Projects</div>
+                    </div>
+                    <div class="category-stat">
+                        <div class="stat-value">98%</div>
+                        <div class="stat-label">Satisfaction</div>
+                    </div>
+                    <div class="category-stat">
+                        <div class="stat-value">24h</div>
+                        <div class="stat-label">Response</div>
+                    </div>
+                </div>
+
+                <button class="category-action" data-category="residential">View Services</button>
+            </div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-header">
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80"
+                    alt="Commercial Plumbing" class="category-image">
+                <div class="category-badge">Business</div>
+            </div>
+            <div class="category-content">
+                <h3 class="category-title">Commercial Plumbing</h3>
+                <p class="category-description">Professional plumbing services for offices, restaurants, and commercial buildings. We understand the unique needs of businesses and provide efficient, reliable solutions.</p>
+
+                <div class="category-stats">
+                    <div class="category-stat">
+                        <div class="stat-value">87</div>
+                        <div class="stat-label">Projects</div>
+                    </div>
+                    <div class="category-stat">
+                        <div class="stat-value">96%</div>
+                        <div class="stat-label">Satisfaction</div>
+                    </div>
+                    <div class="category-stat">
+                        <div class="stat-value">48h</div>
+                        <div class="stat-label">Response</div>
+                    </div>
+                </div>
+
+                <button class="category-action" data-category="commercial">View Services</button>
+            </div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-header">
+                <img src="https://images.unsplash.com/photo-1621905252507-b35492cc74b4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80"
+                    alt="Emergency Services" class="category-image">
+                <div class="category-badge">24/7</div>
+            </div>
+            <div class="category-content">
+                <h3 class="category-title">Emergency Services</h3>
+                <p class="category-description">24/7 emergency plumbing services for urgent repairs and critical situations. Our rapid response team is always ready to handle your plumbing emergencies day or night.</p>
+
+                <div class="category-stats">
+                    <div class="category-stat">
+                        <div class="stat-value">64</div>
+                        <div class="stat-label">Projects</div>
+                    </div>
+                    <div class="category-stat">
+                        <div class="stat-value">100%</div>
+                        <div class="stat-label">Satisfaction</div>
+                    </div>
+                    <div class="category-stat">
+                        <div class="stat-value">1h</div>
+                        <div class="stat-label">Response</div>
+                    </div>
+                </div>
+
+                <button class="category-action" data-category="emergency">View Services</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: Services Carousel -->
+    <div class="services-carousel">
+        <h3 class="carousel-header">Featured Services</h3>
+        <div class="carousel-container">
+            <div class="carousel-item">
+                <div class="carousel-icon">🚰</div>
+                <h4 class="carousel-title">Pipe Repair & Replacement</h4>
+                <p class="carousel-description">Expert repair and replacement of damaged or leaking pipes for optimal water flow. We use advanced techniques to ensure long-lasting solutions.</p>
+                <div class="carousel-price">From $150</div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="carousel-icon">🚿</div>
+                <h4 class="carousel-title">Drain Cleaning</h4>
+                <p class="carousel-description">Professional drain cleaning services to clear clogs and prevent future blockages. Our hydro-jetting technology ensures thorough cleaning.</p>
+                <div class="carousel-price">From $120</div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="carousel-icon">🔥</div>
+                <h4 class="carousel-title">Water Heater Services</h4>
+                <p class="carousel-description">Installation, repair, and maintenance of water heaters for optimal performance. We service all brands and models.</p>
+                <div class="carousel-price">From $200</div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="carousel-icon">🚽</div>
+                <h4 class="carousel-title">Toilet Repair</h4>
+                <p class="carousel-description">Expert toilet repair and replacement services to fix leaks, clogs, and other issues. We ensure proper functionality and water efficiency.</p>
+                <div class="carousel-price">From $100</div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="carousel-icon">💧</div>
+                <h4 class="carousel-title">Leak Detection</h4>
+                <p class="carousel-description">Advanced leak detection technology to find and fix hidden water leaks. Prevent water damage and save on utility bills.</p>
+                <div class="carousel-price">From $180</div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="carousel-icon">🚪</div>
+                <h4 class="carousel-title">Fixture Installation</h4>
+                <p class="carousel-description">Professional installation of sinks, faucets, showers, and other plumbing fixtures. We ensure proper fit and function.</p>
+                <div class="carousel-price">From $150</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Section: Service Features -->
+    <div class="service-features">
+        <h3 class="features-header">Why Choose Our Services</h3>
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="feature-icon">⏰</div>
+                <h4 class="feature-title">24/7 Availability</h4>
+                <p class="feature-desc">Round-the-clock emergency services for urgent plumbing issues that can't wait.</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">👨‍🔧</div>
+                <h4 class="feature-title">Certified Experts</h4>
+                <p class="feature-desc">All our plumbers are licensed, insured, and background-checked professionals.</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">💎</div>
+                <h4 class="feature-title">Quality Guarantee</h4>
+                <p class="feature-desc">We stand behind our work with comprehensive warranties and satisfaction guarantees.</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">💰</div>
+                <h4 class="feature-title">Transparent Pricing</h4>
+                <p class="feature-desc">No hidden fees. Upfront pricing with detailed quotes before any work begins.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: Popular Services -->
+    <div class="popular-services">
+        <h3 class="popular-header">Most Requested Services</h3>
+        <ul class="services-list">
+            <li class="service-item">
+                <div class="service-icon">🚰</div>
+                <div class="service-info">
+                    <h4 class="service-name">Drain Cleaning</h4>
+                    <div class="service-meta">
+                        <span class="service-jobs">156 jobs completed</span>
+                        <span class="service-time">Avg. $285 per job</span>
+                    </div>
+                </div>
+                <div class="service-rating">
+                    <span class="rating-stars">★★★★★</span>
+                    <span>4.9</span>
+                </div>
+            </li>
+
+            <li class="service-item">
+                <div class="service-icon">🚽</div>
+                <div class="service-info">
+                    <h4 class="service-name">Toilet Repair</h4>
+                    <div class="service-meta">
+                        <span class="service-jobs">142 jobs completed</span>
+                        <span class="service-time">Avg. $220 per job</span>
+                    </div>
+                </div>
+                <div class="service-rating">
+                    <span class="rating-stars">★★★★★</span>
+                    <span>4.8</span>
+                </div>
+            </li>
+
+            <li class="service-item">
+                <div class="service-icon">💧</div>
+                <div class="service-info">
+                    <h4 class="service-name">Leak Detection</h4>
+                    <div class="service-meta">
+                        <span class="service-jobs">128 jobs completed</span>
+                        <span class="service-time">Avg. $340 per job</span>
+                    </div>
+                </div>
+                <div class="service-rating">
+                    <span class="rating-stars">★★★★★</span>
+                    <span>4.9</span>
+                </div>
+            </li>
+
+            <li class="service-item">
+                <div class="service-icon">🔥</div>
+                <div class="service-info">
+                    <h4 class="service-name">Water Heater Repair</h4>
+                    <div class="service-meta">
+                        <span class="service-jobs">115 jobs completed</span>
+                        <span class="service-time">Avg. $420 per job</span>
+                    </div>
+                </div>
+                <div class="service-rating">
+                    <span class="rating-stars">★★★★☆</span>
+                    <span>4.7</span>
+                </div>
+            </li>
+
+            <li class="service-item">
+                <div class="service-icon">🚿</div>
+                <div class="service-info">
+                    <h4 class="service-name">Fixture Installation</h4>
+                    <div class="service-meta">
+                        <span class="service-jobs">98 jobs completed</span>
+                        <span class="service-time">Avg. $580 per job</span>
+                    </div>
+                </div>
+                <div class="service-rating">
+                    <span class="rating-stars">★★★★★</span>
+                    <span>4.8</span>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Section 4: Service Comparison -->
+    <div class="service-comparison">
+        <h3 class="comparison-header">Service Comparison</h3>
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Service</th>
+                    <th>Average Cost</th>
+                    <th>Duration</th>
+                    <th>Warranty</th>
+                    <th>Difficulty</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Drain Cleaning</td>
+                    <td class="comparison-highlight">$150 - $400</td>
+                    <td>1-2 hours</td>
+                    <td>30 days</td>
+                    <td>Easy</td>
+                </tr>
+                <tr>
+                    <td>Toilet Repair</td>
+                    <td class="comparison-highlight">$120 - $320</td>
+                    <td>1-3 hours</td>
+                    <td>90 days</td>
+                    <td>Easy</td>
+                </tr>
+                <tr>
+                    <td>Leak Detection</td>
+                    <td class="comparison-highlight">$200 - $500</td>
+                    <td>2-4 hours</td>
+                    <td>60 days</td>
+                    <td>Medium</td>
+                </tr>
+                <tr>
+                    <td>Water Heater Repair</td>
+                    <td class="comparison-highlight">$300 - $600</td>
+                    <td>2-5 hours</td>
+                    <td>1 year</td>
+                    <td>Medium</td>
+                </tr>
+                <tr>
+                    <td>Fixture Installation</td>
+                    <td class="comparison-highlight">$400 - $800</td>
+                    <td>3-6 hours</td>
+                    <td>2 years</td>
+                    <td>Hard</td>
+                </tr>
+                <tr>
+                    <td>Pipe Replacement</td>
+                    <td class="comparison-highlight">$500 - $1500</td>
+                    <td>4-8 hours</td>
+                    <td>5 years</td>
+                    <td>Hard</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Section 5: Pricing Packages -->
+    <div class="pricing-packages">
+        <h3 class="pricing-header">Service Packages</h3>
+        <div class="packages-grid">
+            <div class="package-card">
+                <h4 class="package-name">Basic Maintenance</h4>
+                <div class="package-price">$299</div>
+                <div class="package-duration">One-time service</div>
+
+                <ul class="package-features">
+                    <li>Complete system inspection</li>
+                    <li>Drain cleaning for up to 2 drains</li>
+                    <li>Fixture check-up and adjustments</li>
+                    <li>Water pressure test</li>
+                    <li>Basic leak detection</li>
+                    <li>30-day warranty</li>
+                </ul>
+
+                <button class="package-action" data-plan="basic">Select Plan</button>
+            </div>
+
+            <div class="package-card popular">
+                <h4 class="package-name">Premium Care</h4>
+                <div class="package-price">$599</div>
+                <div class="package-duration">One-time service</div>
+
+                <ul class="package-features">
+                    <li>Everything in Basic Maintenance</li>
+                    <li>Water heater inspection and flush</li>
+                    <li>Pipe insulation for exposed pipes</li>
+                    <li>Advanced leak detection scan</li>
+                    <li>Priority scheduling</li>
+                    <li>Toilet maintenance and seal replacement</li>
+                    <li>1 year warranty</li>
+                </ul>
+
+                <button class="package-action" data-plan="premium">Select Plan</button>
+            </div>
+
+            <div class="package-card">
+                <h4 class="package-name">Annual Plan</h4>
+                <div class="package-price">$999</div>
+                <div class="package-duration">Yearly subscription</div>
+
+                <ul class="package-features">
+                    <li>Everything in Premium Care</li>
+                    <li>4 scheduled maintenance visits</li>
+                    <li>Emergency service discount (20%)</li>
+                    <li>Parts discount (15%)</li>
+                    <li>No overtime charges</li>
+                    <li>Free minor repairs (up to $100 value)</li>
+                    <li>2 year warranty</li>
+                </ul>
+
+                <button class="package-action" data-plan="annual">Select Plan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Section: Testimonials -->
+    <div class="testimonials-section">
+        <h3 class="testimonials-header">What Our Customers Say</h3>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <p class="testimonial-text">"The emergency plumbing service saved us from a major disaster when our pipe burst at 2 AM. The technician arrived within 30 minutes and had everything fixed professionally."</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">JS</div>
+                    <div class="author-info">
+                        <h4>John Smith</h4>
+                        <p>Homeowner</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <p class="testimonial-text">"Our restaurant plumbing system was completely upgraded by their team. They worked around our business hours and delivered exceptional quality work."</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">MJ</div>
+                    <div class="author-info">
+                        <h4>Maria Johnson</h4>
+                        <p>Restaurant Owner</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <p class="testimonial-text">"The annual maintenance plan has been worth every penny. Regular check-ups have prevented costly repairs and their customer service is outstanding."</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">RW</div>
+                    <div class="author-info">
+                        <h4>Robert Williams</h4>
+                        <p>Property Manager</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 6: Service Stats -->
+    <div class="service-stats">
+        <h3 class="stats-header">Service Statistics</h3>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-icon">⏱️</div>
+                <div class="stat-value">98%</div>
+                <div class="stat-label">On-Time Arrival</div>
+            </div>
+
+            <div class="stat-item">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value">99%</div>
+                <div class="stat-label">First-Time Fix Rate</div>
+            </div>
+
+            <div class="stat-item">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-value">4.9/5</div>
+                <div class="stat-label">Customer Rating</div>
+            </div>
+
+            <div class="stat-item">
+                <div class="stat-icon">🔧</div>
+                <div class="stat-value">500+</div>
+                <div class="stat-label">Jobs Completed</div>
+            </div>
+
+            <div class="stat-item">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value">15+</div>
+                <div class="stat-label">Expert Plumbers</div>
+            </div>
+
+            <div class="stat-item">
+                <div class="stat-icon">🏠</div>
+                <div class="stat-value">200+</div>
+                <div class="stat-label">Happy Clients</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 7: FAQ -->
+    <div class="faq-section">
+        <h3 class="faq-header">Frequently Asked Questions</h3>
+        <ul class="faq-list">
+            <li class="faq-item">
+                <div class="faq-question">
+                    <span>What areas do you serve?</span>
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    We serve the entire metropolitan area and surrounding suburbs. Our service area includes all major neighborhoods and we're expanding regularly. Contact us to confirm if we service your specific location.
+                </div>
+            </li>
+
+            <li class="faq-item">
+                <div class="faq-question">
+                    <span>Do you offer emergency services?</span>
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    Yes, we offer 24/7 emergency plumbing services for urgent issues like burst pipes, major leaks, sewer backups, and no hot water. Our emergency team is always on call and can typically arrive within 1-2 hours depending on your location.
+                </div>
+            </li>
+
+            <li class="faq-item">
+                <div class="faq-question">
+                    <span>Are your plumbers licensed and insured?</span>
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    Absolutely. All our plumbers are fully licensed, insured, and background-checked for your peace of mind. We maintain all necessary certifications and regularly update our training to stay current with the latest plumbing techniques and codes.
+                </div>
+            </li>
+
+            <li class="faq-item">
+                <div class="faq-question">
+                    <span>What payment methods do you accept?</span>
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    We accept all major credit cards (Visa, MasterCard, American Express), debit cards, cash, checks, and digital payment methods like Apple Pay and Google Pay. We also offer financing options for larger projects through our partner financial institutions.
+                </div>
+            </li>
+
+            <li class="faq-item">
+                <div class="faq-question">
+                    <span>Do you offer warranties on your work?</span>
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    Yes, we offer comprehensive warranties on all our work. The length of the warranty depends on the service provided, ranging from 30 days for basic repairs to 5 years for major installations like pipe replacements. All warranty details are provided in writing before work begins.
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Services Modal -->
+<div id="servicesModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modalTitle">Services</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <ul class="services-list-modal" id="servicesList">
+                <!-- Services will be populated by JavaScript -->
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Modal -->
+<div id="paymentModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Complete Your Purchase</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="selected-plan-info">
+                <h4 id="selectedPlanName">Plan Name</h4>
+                <p id="selectedPlanPrice">Price: $0</p>
+            </div>
+
+            <form class="payment-form" id="paymentForm" method="POST">
+                {% csrf_token %}
+
+                <!-- Hidden fields to send package details -->
+                <input type="hidden" id="packageName" name="package_name">
+                <input type="hidden" id="totalAmount" name="total_amount">
+
+                <!-- Customer Info -->
+                <div class="form-group">
+                    <label class="form-label" for="fullName">Full Name</label>
+                    <input type="text" id="fullName" name="customer_name" class="form-input" placeholder="John Doe"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" id="email" name="customer_email" class="form-input"
+                        placeholder="john@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="phone">Phone</label>
+                    <input type="text" id="phone" name="customer_phone" class="form-input" placeholder="+123456789"
+                        required>
+                </div>
+
+                <!-- Stripe Card Element -->
+                <div class="form-group">
+                    <label class="form-label">Card Details</label>
+                    <div id="card-element" class="form-input"></div>
+                </div>
+
+                <!-- Error Message -->
+                <div id="card-errors" role="alert" style="color: red; margin-top: 5px;"></div>
+
+                <!-- Actions -->
+                <div class="payment-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelPayment">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Complete Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div id="successModal" class="modal">
+    <div class="modal-content">
+        <div class="success-modal">
+            <div class="success-icon">✅</div>
+            <h3 class="success-title">Payment Successful!</h3>
+            <p class="success-message" id="successMessage">Your plan has been purchased successfully. You will receive a confirmation email shortly with all the details.</p>
+            <button class="btn btn-primary" id="closeSuccess">Close</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const stripe = Stripe("{{ STRIPE_PUBLISHABLE_KEY }}");
+        const elements = stripe.elements();
+
+        const style = {
+            base: {
+                color: "#ffffff",
+                fontSize: "16px",
+                "::placeholder": { color: "#9ca3af" }
+            },
+            invalid: { color: "#fb7185" }
+        };
+        const card = elements.create("card", { style });
+        const cardElementContainer = document.getElementById("card-element");
+        if (cardElementContainer) card.mount("#card-element");
+
+        const servicesModal = document.getElementById('servicesModal');
+        const paymentModal = document.getElementById('paymentModal');
+        const successModal = document.getElementById('successModal');
+        const selectedPlanName = document.getElementById('selectedPlanName');
+        const selectedPlanPrice = document.getElementById('selectedPlanPrice');
+        const successMessage = document.getElementById('successMessage');
+        const cardErrors = document.getElementById('card-errors');
+
+        // Mobile category navigation
+        const mobileCategoryBtns = document.querySelectorAll('.mobile-category-btn');
+        mobileCategoryBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                mobileCategoryBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                // Add category filtering logic here
+            });
+        });
+
+        // FAQ functionality
+        const faqQuestions = document.querySelectorAll('.faq-question');
+        faqQuestions.forEach(question => {
+            question.addEventListener('click', function() {
+                const faqItem = this.parentElement;
+                faqItem.classList.toggle('active');
+            });
+        });
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                document.cookie.split(';').forEach(cookie => {
+                    const c = cookie.trim();
+                    if (c.startsWith(name + '=')) {
+                        cookieValue = decodeURIComponent(c.substring(name.length + 1));
+                    }
+                });
+            }
+            return cookieValue;
+        }
+
+        function paymentEndpoint() {
+            if (window.location.pathname.indexOf('/categories') !== -1) {
+                return '/categories/api/process-payment/';
+            }
+            return '/api/process-payment/';
+        }
+
+        document.querySelectorAll('.modal-close').forEach(btn => btn.addEventListener('click', () => {
+            if (servicesModal) servicesModal.style.display = 'none';
+            if (paymentModal) paymentModal.style.display = 'none';
+            if (successModal) successModal.style.display = 'none';
+        }));
+
+        document.querySelectorAll('.package-action').forEach(button => {
+            button.addEventListener('click', function () {
+                const plan = this.getAttribute('data-plan');
+                const planName = (plan === 'basic') ? 'Basic Maintenance' : (plan === 'premium' ? 'Premium Care' : 'Annual Plan');
+                const price = (plan === 'basic') ? '$299' : (plan === 'premium' ? '$599' : '$999');
+
+                if (selectedPlanName) selectedPlanName.textContent = planName;
+                if (selectedPlanPrice) selectedPlanPrice.textContent = `Price: ${price}`;
+
+                const packageNameInput = document.getElementById('packageName');
+                const totalAmountInput = document.getElementById('totalAmount');
+                if (packageNameInput) packageNameInput.value = planName;
+                if (totalAmountInput) totalAmountInput.value = price.replace('$', '');
+
+                if (paymentModal) paymentModal.style.display = 'flex';
+            });
+        });
+
+        const cancelBtn = document.getElementById('cancelPayment');
+        if (cancelBtn) cancelBtn.addEventListener('click', () => { if (paymentModal) paymentModal.style.display = 'none'; });
+
+        const paymentForm = document.getElementById('paymentForm');
+        if (paymentForm) {
+            paymentForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                cardErrors.textContent = '';
+
+                const rawAmount = (document.getElementById('totalAmount') || {}).value || '0';
+                const cleanAmount = parseFloat(String(rawAmount).replace(/[^0-9.]/g, '')) || 0;
+
+                const payload = {
+                    name: (document.getElementById('fullName') || {}).value || '',
+                    email: (document.getElementById('email') || {}).value || '',
+                    phone: (document.getElementById('phone') || {}).value || '',
+                    planName: (document.getElementById('packageName') || {}).value || '',
+                    amount: cleanAmount
+                };
+
+                const url = paymentEndpoint();
+                let jsonResp;
+                try {
+                    const resp = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const ct = (resp.headers.get('content-type') || '').toLowerCase();
+                    if (!ct.includes('application/json')) {
+                        const text = await resp.text();
+                        console.error('Expected JSON but got:', text);
+                        cardErrors.textContent = "Server returned HTML instead of JSON. Open DevTools Network tab to see response.";
+                        return;
+                    }
+
+                    jsonResp = await resp.json();
+                } catch (err) {
+                    console.error('Network/parse error:', err);
+                    cardErrors.textContent = "Network error. See console for details.";
+                    return;
+                }
+
+                if (!jsonResp || !jsonResp.success || !jsonResp.client_secret) {
+                    cardErrors.textContent = jsonResp && (jsonResp.error || JSON.stringify(jsonResp)) || 'Server error creating payment.';
+                    return;
+                }
+
+                try {
+                    const result = await stripe.confirmCardPayment(jsonResp.client_secret, {
+                        payment_method: {
+                            card: card,
+                            billing_details: {
+                                name: payload.name,
+                                email: payload.email,
+                                phone: payload.phone
+                            }
+                        }
+                    });
+
+                    if (result.error) {
+                        console.error('Stripe confirm error:', result.error);
+                        cardErrors.textContent = result.error.message || 'Payment error';
+                        return;
+                    }
+
+                    if (result.paymentIntent && result.paymentIntent.status === 'succeeded') {
+                        successMessage.textContent = `Payment successful for ${payload.planName}. Order ID: ${jsonResp.order_id || ''}`;
+                        if (paymentModal) paymentModal.style.display = 'none';
+                        if (successModal) successModal.style.display = 'flex';
+                    }
+                } catch (err) {
+                    console.error('Stripe confirm exception:', err);
+                    cardErrors.textContent = "Payment confirmation error. Check console.";
+                }
+            });
+        }
+
+        const closeSuccess = document.getElementById('closeSuccess');
+        if (closeSuccess) closeSuccess.addEventListener('click', () => { if (successModal) successModal.style.display = 'none'; });
+
+        // Enhanced mobile menu functionality
+        function handleResize() {
+            if (window.innerWidth <= 768) {
+                document.body.classList.add('mobile-view');
+            } else {
+                document.body.classList.remove('mobile-view');
+            }
+        }
+
+        window.addEventListener('resize', handleResize);
+        handleResize();
+    });
+</script>
+{% endblock %}

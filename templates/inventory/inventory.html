@@ -1,0 +1,2257 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+  :root {
+    --bg: #0f1724;
+    --panel: #0b1220;
+    --muted: #9aa4b2;
+    --accent: #00c2a8;
+    --accent-2: #5b7fff;
+    --glass: rgba(255, 255, 255, 0.04);
+    --text-primary: #e6eef6;
+    --text-secondary: #94a3b8;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+    --border-radius: 12px;
+    --transition: all 0.3s ease;
+    --header-height: 70px;
+    --purple: #8B5CF6;
+    --pink: #EC4899;
+    --cyan: #06B6D4;
+  }
+
+  /* Light Theme */
+  [data-theme="light"] {
+    --bg: #f8fafc;
+    --panel: #ffffff;
+    --muted: #64748b;
+    --text-primary: #1e293b;
+    --text-secondary: #475569;
+    --glass: rgba(0, 0, 0, 0.04);
+  }
+
+  /* Water Theme */
+  [data-theme="water"] {
+    --bg: #0a2e36;
+    --panel: #083038;
+    --accent: #27fbdf;
+    --accent-2: #14ccb6;
+    --text-primary: #e6eef6;
+    --text-secondary: #8fbbbd;
+  }
+
+  /* Military Theme */
+  [data-theme="military"] {
+    --bg: #2d4a2d;
+    --panel: #223622;
+    --accent: #9eb467;
+    --accent-2: #7d8c4a;
+    --text-primary: #e6eef6;
+    --text-secondary: #a8b89a;
+  }
+
+  .inventory-container {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    padding: 20px 0;
+  }
+
+  .inventory-header {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-radius: var(--border-radius);
+    padding: 30px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .inventory-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+
+  .inventory-header h1 {
+    color: white;
+    margin: 0 0 10px 0;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    position: relative;
+    z-index: 1;
+  }
+
+  .inventory-header p {
+    color: rgba(255, 255, 255, 0.9);
+    margin: 0;
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Inventory Stats Section */
+  .inventory-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .stat-card {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+
+  .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+  }
+
+  .stat-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: var(--glass);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    color: var(--accent);
+    font-size: 2rem;
+  }
+
+  .stat-value {
+    color: var(--text-primary);
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: bold;
+    margin: 0 0 10px 0;
+    line-height: 1;
+  }
+
+  .stat-label {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .stat-trend {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    margin-top: 10px;
+  }
+
+  .trend-up {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--success);
+  }
+
+  .trend-down {
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--danger);
+  }
+
+  /* Inventory Table Section */
+  .inventory-table-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    overflow-x: auto;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .section-header h2 {
+    color: var(--text-primary);
+    margin: 0;
+    font-size: clamp(1.3rem, 3vw, 1.6rem);
+    display: flex;
+    align-items: center;
+  }
+
+  .section-header h2 i {
+    margin-right: 10px;
+    color: var(--accent);
+  }
+
+  .table-controls {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    position: relative;
+  }
+
+  .search-box input {
+    padding: 10px 15px 10px 40px;
+    border-radius: 20px;
+    border: 1px solid var(--glass);
+    background: var(--bg);
+    color: var(--text-primary);
+    width: 250px;
+    max-width: 100%;
+  }
+
+  .search-box i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+  }
+
+  .filter-btn {
+    background: var(--glass);
+    border: 1px solid var(--glass);
+    color: var(--text-primary);
+    padding: 10px 15px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+
+  .filter-btn i {
+    margin-right: 5px;
+  }
+
+  .filter-btn:hover {
+    background: var(--accent);
+    color: white;
+  }
+
+  .filter-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    padding: 15px;
+    min-width: 200px;
+    z-index: 100;
+    display: none;
+    margin-top: 10px;
+  }
+
+  .filter-dropdown.show {
+    display: block !important;
+  }
+
+  .filter-option {
+    padding: 8px 15px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .add-inventory-btn {
+    background: var(--accent);
+    border: none;
+    color: white;
+    padding: 12px 25px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .add-inventory-btn i {
+    margin-right: 8px;
+  }
+
+  .add-inventory-btn:hover {
+    background: var(--accent-2);
+    transform: translateY(-2px);
+  }
+
+  .inventory-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+  }
+
+  .inventory-table th {
+    text-align: left;
+    padding: 15px;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--glass);
+    font-weight: 600;
+  }
+
+  .inventory-table td {
+    padding: 15px;
+    border-bottom: 1px solid var(--glass);
+    color: var(--text-primary);
+  }
+
+  .inventory-table tr {
+    transition: var(--transition);
+  }
+
+  .inventory-table tr:hover {
+    background: var(--glass);
+  }
+
+  .stock-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .stock-high {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--success);
+  }
+
+  .stock-medium {
+    background: rgba(245, 158, 11, 0.2);
+    color: var(--warning);
+  }
+
+  .stock-low {
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--danger);
+  }
+
+  .action-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: var(--transition);
+    padding: 5px;
+  }
+
+  .action-btn:hover {
+    color: var(--accent);
+  }
+
+  /* Modal Styles */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+  }
+
+  .modal.show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-content {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    animation: modalSlideIn 0.3s ease;
+  }
+
+  @keyframes modalSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-50px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .modal-header {
+    padding: 25px;
+    border-bottom: 1px solid var(--glass);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-header h3 {
+    color: var(--text-primary);
+    margin: 0;
+    font-size: clamp(1.2rem, 3vw, 1.5rem);
+    display: flex;
+    align-items: center;
+  }
+
+  .modal-header h3 i {
+    margin-right: 10px;
+    color: var(--accent);
+  }
+
+  .close-modal {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: var(--transition);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .close-modal:hover {
+    background: var(--glass);
+    color: var(--danger);
+  }
+
+  .modal-body {
+    padding: 25px;
+  }
+
+  .modal-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--glass);
+    background: var(--bg);
+    color: var(--text-primary);
+    transition: var(--transition);
+    box-sizing: border-box;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0, 194, 168, 0.1);
+  }
+
+  .form-group.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .modal-footer {
+    padding: 20px 25px;
+    border-top: 1px solid var(--glass);
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+  }
+
+  .btn {
+    padding: 12px 25px;
+    border-radius: var(--border-radius);
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 600;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-2);
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    background: var(--glass);
+    color: var(--text-primary);
+  }
+
+  .btn-secondary:hover {
+    background: var(--muted);
+  }
+
+  /* Low Stock Alert Section */
+  .low-stock-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .alert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .alert-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    border-left: 4px solid var(--danger);
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+  }
+
+  .alert-card:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(239, 68, 68, 0.2);
+  }
+
+  .alert-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--danger);
+    font-size: 1.5rem;
+    margin-right: 15px;
+    flex-shrink: 0;
+  }
+
+  .alert-info {
+    flex: 1;
+  }
+
+  .alert-name {
+    color: var(--text-primary);
+    margin: 0 0 5px 0;
+    font-weight: 600;
+  }
+
+  .alert-details {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .alert-stock {
+    color: var(--danger);
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin: 0;
+  }
+
+  /* Categories Section */
+  .categories-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .category-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    text-align: center;
+    transition: var(--transition);
+    cursor: pointer;
+  }
+
+  .category-card:hover {
+    background: var(--accent);
+    transform: translateY(-5px);
+  }
+
+  .category-card:hover .category-icon,
+  .category-card:hover .category-name,
+  .category-card:hover .category-count {
+    color: white;
+  }
+
+  .category-icon {
+    font-size: 2.5rem;
+    color: var(--accent);
+    margin-bottom: 15px;
+    transition: var(--transition);
+  }
+
+  .category-name {
+    color: var(--text-primary);
+    margin: 0 0 10px 0;
+    font-weight: 600;
+    transition: var(--transition);
+  }
+
+  .category-count {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.9rem;
+    transition: var(--transition);
+  }
+
+  /* Recent Activity Section */
+  .activity-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .activity-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+  }
+
+  .activity-item:hover {
+    background: var(--accent);
+  }
+
+  .activity-item:hover .activity-details,
+  .activity-item:hover .activity-time {
+    color: white;
+  }
+
+  .activity-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+    margin-right: 15px;
+    flex-shrink: 0;
+  }
+
+  .activity-details {
+    flex: 1;
+  }
+
+  .activity-text {
+    color: var(--text-primary);
+    margin: 0 0 5px 0;
+    font-weight: 500;
+  }
+
+  .activity-item:hover .activity-text {
+    color: white;
+  }
+
+  .activity-desc {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .activity-time {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin: 0;
+    flex-shrink: 0;
+    margin-left: 15px;
+  }
+
+  /* Supplier Section */
+  .supplier-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .supplier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .supplier-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    transition: var(--transition);
+  }
+
+  .supplier-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .supplier-name {
+    color: var(--text-primary);
+    margin: 0 0 10px 0;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+  }
+
+  .supplier-name i {
+    margin-right: 10px;
+    color: var(--accent);
+  }
+
+  .supplier-contact {
+    color: var(--text-secondary);
+    margin: 0 0 15px 0;
+    font-size: 0.9rem;
+  }
+
+  .supplier-items {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--glass);
+    padding-top: 15px;
+  }
+
+  .supplier-stat {
+    text-align: center;
+  }
+
+  .supplier-stat-value {
+    color: var(--accent);
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin: 0;
+  }
+
+  .supplier-stat-label {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    margin: 0;
+  }
+
+  /* Reorder Section */
+  .reorder-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .reorder-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 20px;
+  }
+
+  /* ===== Customer Modal Styles ===== */
+  .modal-customer {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 36, 0.85);
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(6px);
+  }
+
+  .modal-customer-content {
+    background: var(--panel);
+    color: var(--text-primary);
+    border-radius: var(--border-radius);
+    width: 400px;
+    max-width: 90%;
+    padding: 25px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    animation: slideDown 0.3s ease;
+  }
+
+  @keyframes slideDown {
+    from {
+      transform: translateY(-30px);
+      opacity: 0;
+    }
+
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .modal-customer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--glass);
+    padding-bottom: 10px;
+  }
+
+  .modal-customer-header h3 {
+    font-size: 18px;
+    color: var(--accent-2);
+  }
+
+  .close-customer-modal {
+    background: none;
+    border: none;
+    font-size: 22px;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .close-customer-modal:hover {
+    color: var(--danger);
+  }
+
+  .modal-customer-body .form-group {
+    margin-top: 15px;
+  }
+
+  .modal-customer-body input,
+  .modal-customer-body textarea {
+    width: 100%;
+    background: var(--glass);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 10px;
+    color: var(--text-primary);
+    outline: none;
+    box-sizing: border-box;
+  }
+
+  .modal-customer-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+
+  .modal-customer-footer .btn {
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .modal-customer-footer .btn-secondary {
+    background: var(--glass);
+    color: var(--text-secondary);
+    margin-right: 10px;
+  }
+
+  .modal-customer-footer .btn-primary {
+    background: var(--accent-2);
+    color: #fff;
+  }
+
+  .modal-customer-footer .btn-primary:hover {
+    background: var(--accent);
+  }
+
+  /* Quick Actions Section */
+  .quick-actions-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+  }
+
+  .quick-action-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    text-align: center;
+    transition: var(--transition);
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+
+  .quick-action-card:hover {
+    background: var(--accent);
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
+
+  .quick-action-card:hover .quick-action-icon,
+  .quick-action-card:hover .quick-action-text {
+    color: white;
+  }
+
+  .quick-action-icon {
+    font-size: 2rem;
+    color: var(--accent);
+    margin-bottom: 10px;
+    transition: var(--transition);
+  }
+
+  .quick-action-text {
+    color: var(--text-primary);
+    font-weight: 600;
+    transition: var(--transition);
+  }
+
+  /* Inventory Analytics Section */
+  .analytics-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .analytics-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 20px;
+  }
+
+  .analytics-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .analytics-title {
+    color: var(--text-primary);
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .analytics-value {
+    color: var(--accent);
+    font-weight: bold;
+    font-size: 1.5rem;
+    margin: 0;
+  }
+
+  .analytics-chart {
+    height: 100px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    border-radius: 8px;
+    margin-top: 15px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chart-bar {
+    position: absolute;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.3);
+    width: 20px;
+    border-radius: 4px 4px 0 0;
+  }
+
+  /* Shake animation for invalid fields */
+  @keyframes shake {
+
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+
+    20%,
+    60% {
+      transform: translateX(-6px);
+    }
+
+    40%,
+    80% {
+      transform: translateX(6px);
+    }
+  }
+
+  .shake {
+    animation: shake 0.3s;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 1200px) {
+    .inventory-container {
+      gap: 25px;
+    }
+    
+    .inventory-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 992px) {
+    .inventory-container {
+      padding: 15px 0;
+      gap: 20px;
+    }
+    
+    .inventory-header {
+      padding: 25px 20px;
+    }
+    
+    .inventory-table-section,
+    .low-stock-section,
+    .categories-section,
+    .activity-section,
+    .supplier-section,
+    .reorder-section,
+    .quick-actions-section,
+    .analytics-section {
+      padding: 20px;
+    }
+    
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .table-controls {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .search-box input {
+      width: 100%;
+    }
+    
+    .alert-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .quick-actions-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .inventory-stats {
+      grid-template-columns: 1fr;
+    }
+
+    .inventory-header h1 {
+      font-size: 1.8rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+    }
+
+    .table-controls {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .search-box {
+      width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+    }
+
+    .modal-content {
+      width: 95%;
+      margin: 20px;
+    }
+
+    .modal-form {
+      grid-template-columns: 1fr;
+    }
+    
+    .quick-actions-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .analytics-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .supplier-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .categories-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .activity-item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    
+    .activity-time {
+      margin-left: 0;
+      align-self: flex-end;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .inventory-container {
+      padding: 10px 0;
+      gap: 15px;
+    }
+    
+    .inventory-header {
+      padding: 20px 15px;
+    }
+    
+    .inventory-table-section,
+    .low-stock-section,
+    .categories-section,
+    .activity-section,
+    .supplier-section,
+    .reorder-section,
+    .quick-actions-section,
+    .analytics-section {
+      padding: 15px;
+    }
+    
+    .stat-card {
+      padding: 20px 15px;
+    }
+    
+    .stat-icon {
+      width: 60px;
+      height: 60px;
+      font-size: 1.5rem;
+    }
+    
+    .categories-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .quick-actions-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .modal-footer,
+    .form-actions {
+      flex-direction: column;
+    }
+    
+    .modal-footer .btn,
+    .form-actions .btn {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    
+    .supplier-items {
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .supplier-stat {
+      text-align: left;
+    }
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pulse {
+    0% {
+      transform: scale(1);
+    }
+
+    50% {
+      transform: scale(1.05);
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .stat-card,
+  .alert-card,
+  .category-card,
+  .activity-item,
+  .supplier-card,
+  .quick-action-card,
+  .analytics-card {
+    animation: fadeIn 0.4s ease;
+  }
+
+  .inventory-header {
+    animation: fadeIn 0.3s ease;
+  }
+
+  /* Custom scrollbar */
+  .inventory-table-section::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .inventory-table-section::-webkit-scrollbar-track {
+    background: var(--bg);
+  }
+
+  .inventory-table-section::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 3px;
+  }
+
+  .inventory-table-section::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-2);
+  }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'home' %}">Home</a> / Inventory
+{% endblock %}
+
+{% block content %}
+
+<div class="dash">
+  <div class="inventory-container">
+    <div class="inventory-header">
+      <h1><i class="fas fa-boxes"></i> Plumbing Inventory Management</h1>
+      <p>Track, manage, and optimize your plumbing supplies and equipment</p>
+    </div>
+
+    <!-- Inventory Stats Section -->
+    <div class="inventory-stats">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-box"></i></div>
+        <div class="stat-value">1,248</div>
+        <div class="stat-label">Total Items</div>
+        <div class="stat-trend trend-up">+12% this month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-tools"></i></div>
+        <div class="stat-value">$42,587</div>
+        <div class="stat-label">Total Value</div>
+        <div class="stat-trend trend-up">+8% this month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="stat-value">27</div>
+        <div class="stat-label">Low Stock Items</div>
+        <div class="stat-trend trend-down">-5% this month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-truck-loading"></i></div>
+        <div class="stat-value">14</div>
+        <div class="stat-label">Pending Orders</div>
+        <div class="stat-trend trend-up">+3 this week</div>
+      </div>
+    </div>
+
+    <!-- Quick Actions Section -->
+    <div class="quick-actions-section">
+      <div class="section-header">
+        <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+      </div>
+      <div class="quick-actions-grid">
+        <div class="quick-action-card" id="quickAddBtn">
+          <div class="quick-action-icon"><i class="fas fa-plus-circle"></i></div>
+          <div class="quick-action-text">Add Item</div>
+        </div>
+        <div class="quick-action-card" id="quickOrderBtn">
+          <div class="quick-action-icon"><i class="fas fa-shopping-cart"></i></div>
+          <div class="quick-action-text">Place Order</div>
+        </div>
+        <div class="quick-action-card" id="quickReportBtn">
+          <div class="quick-action-icon"><i class="fas fa-chart-bar"></i></div>
+          <div class="quick-action-text">Generate Report</div>
+        </div>
+        <div class="quick-action-card" id="quickExportBtn">
+          <div class="quick-action-icon"><i class="fas fa-file-export"></i></div>
+          <div class="quick-action-text">Export Data</div>
+        </div>
+        <div class="quick-action-card" id="quickScanBtn">
+          <div class="quick-action-icon"><i class="fas fa-qrcode"></i></div>
+          <div class="quick-action-text">Scan Barcode</div>
+        </div>
+        <div class="quick-action-card" id="quickAuditBtn">
+          <div class="quick-action-icon"><i class="fas fa-clipboard-check"></i></div>
+          <div class="quick-action-text">Stock Audit</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventory Analytics Section -->
+    <div class="analytics-section">
+      <div class="section-header">
+        <h2><i class="fas fa-chart-line"></i> Inventory Analytics</h2>
+      </div>
+      <div class="analytics-grid">
+        <div class="analytics-card">
+          <div class="analytics-header">
+            <div class="analytics-title">Stock Turnover Rate</div>
+            <div class="analytics-value">4.2x</div>
+          </div>
+          <div class="analytics-chart" id="turnoverChart">
+            <div class="chart-bar" style="height: 60%; left: 10%;"></div>
+            <div class="chart-bar" style="height: 80%; left: 30%;"></div>
+            <div class="chart-bar" style="height: 45%; left: 50%;"></div>
+            <div class="chart-bar" style="height: 90%; left: 70%;"></div>
+            <div class="chart-bar" style="height: 70%; left: 90%;"></div>
+          </div>
+        </div>
+        <div class="analytics-card">
+          <div class="analytics-header">
+            <div class="analytics-title">Category Distribution</div>
+            <div class="analytics-value">6 Cats</div>
+          </div>
+          <div class="analytics-chart" id="categoryChart">
+            <div class="chart-bar" style="height: 85%; left: 5%; width: 14%;"></div>
+            <div class="chart-bar" style="height: 70%; left: 22%; width: 14%;"></div>
+            <div class="chart-bar" style="height: 60%; left: 39%; width: 14%;"></div>
+            <div class="chart-bar" style="height: 45%; left: 56%; width: 14%;"></div>
+            <div class="chart-bar" style="height: 75%; left: 73%; width: 14%;"></div>
+            <div class="chart-bar" style="height: 55%; left: 90%; width: 14%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventory Table Section -->
+    <div class="inventory-table-section">
+      <div class="section-header">
+        <h2><i class="fas fa-list"></i> Inventory Items</h2>
+        <div class="table-controls">
+          <!-- Search box -->
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search inventory...">
+          </div>
+
+          <!-- Filter dropdown -->
+          <div class="filter-container" style="position: relative;">
+            <button class="filter-btn" id="filterBtn">
+              <i class="fas fa-filter"></i> Filter
+            </button>
+            <div class="filter-dropdown" id="filterDropdown"
+              style="position: absolute; top: 100%; left: 0; margin-top: 5px; z-index: 100; display: none; border: 1px solid #ccc; border-radius: 5px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+              <div class="filter-option" data-filter="all">All Items</div>
+              <div class="filter-option" data-filter="low-stock">Low Stock</div>
+              <div class="filter-option" data-filter="out-of-stock">Out of Stock</div>
+              <div class="filter-option" data-filter="high-stock">High Stock</div>
+            </div>
+          </div>
+
+          <!-- Add Inventory -->
+          <button class="add-inventory-btn" id="addInventoryBtn">
+            <i class="fas fa-plus"></i> Add Inventory
+          </button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrapper">
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th>Item Name</th>
+              <th>Category</th>
+              <th>SKU</th>
+              <th>Stock</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Dynamically added rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Low Stock Alert Section -->
+    <div class="low-stock-section">
+      <div class="section-header">
+        <h2><i class="fas fa-exclamation-circle"></i> Low Stock Alerts</h2>
+      </div>
+      <div class="alert-grid">
+        <div class="alert-card">
+          <div class="alert-icon"> <i class="fas fa-battery-quarter"></i> </div>
+          <div class="alert-info">
+            <div class="alert-name">Ball Valve 1/2"</div>
+            <div class="alert-details">Only 12 units remaining</div>
+          </div>
+          <div class="alert-stock">12</div>
+        </div>
+        <div class="alert-card">
+          <div class="alert-icon"> <i class="fas fa-battery-quarter"></i> </div>
+          <div class="alert-info">
+            <div class="alert-name">Pipe Joint Compound</div>
+            <div class="alert-details">Only 8 units remaining</div>
+          </div>
+          <div class="alert-stock">8</div>
+        </div>
+        <div class="alert-card">
+          <div class="alert-icon"> <i class="fas fa-battery-quarter"></i> </div>
+          <div class="alert-info">
+            <div class="alert-name">Teflon Tape</div>
+            <div class="alert-details">Only 15 units remaining</div>
+          </div>
+          <div class="alert-stock">15</div>
+        </div>
+        <div class="alert-card">
+          <div class="alert-icon"> <i class="fas fa-battery-quarter"></i> </div>
+          <div class="alert-info">
+            <div class="alert-name">Sink Strainer</div>
+            <div class="alert-details">Only 9 units remaining</div>
+          </div>
+          <div class="alert-stock">9</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="categories-section">
+      <div class="section-header">
+        <h2><i class="fas fa-folder"></i> Inventory Categories</h2>
+      </div>
+      <div class="categories-grid">
+        <div class="category-card"><i class="fas fa-pipe"></i>
+          <div class="category-name">Pipes</div>
+          <div class="category-count">342 items</div>
+        </div>
+        <div class="category-card"><i class="fas fa-faucet"></i>
+          <div class="category-name">Fittings</div>
+          <div class="category-count">287 items</div>
+        </div>
+        <div class="category-card"><i class="fas fa-toolbox"></i>
+          <div class="category-name">Tools</div>
+          <div class="category-count">156 items</div>
+        </div>
+        <div class="category-card"><i class="fas fa-wrench"></i>
+          <div class="category-name">Valves</div>
+          <div class="category-count">198 items</div>
+        </div>
+        <div class="category-card"><i class="fas fa-toilet"></i>
+          <div class="category-name">Bathroom</div>
+          <div class="category-count">134 items</div>
+        </div>
+        <div class="category-card"><i class="fas fa-fire"></i>
+          <div class="category-name">Water Heaters</div>
+          <div class="category-count">87 items</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity Section -->
+    <div class="activity-section">
+      <div class="section-header">
+        <h2><i class="fas fa-history"></i> Recent Activity</h2>
+      </div>
+      <div class="activity-list">
+        <div class="activity-item">
+          <div class="activity-icon"> <i class="fas fa-plus"></i> </div>
+          <div class="activity-details">
+            <div class="activity-text">New inventory added</div>
+            <div class="activity-desc">50 units of Copper Pipe 1/2"</div>
+          </div>
+          <div class="activity-time">2 hours ago</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon"> <i class="fas fa-minus"></i> </div>
+          <div class="activity-details">
+            <div class="activity-text">Inventory used</div>
+            <div class="activity-desc">12 units of PVC Pipe for job #3245</div>
+          </div>
+          <div class="activity-time">5 hours ago</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon"> <i class="fas fa-shopping-cart"></i> </div>
+          <div class="activity-details">
+            <div class="activity-text">New order placed</div>
+            <div class="activity-desc">Order #7892 with Pipe Supplies Inc.</div>
+          </div>
+          <div class="activity-time">Yesterday</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon"> <i class="fas fa-truck"></i> </div>
+          <div class="activity-details">
+            <div class="activity-text">Order delivered</div>
+            <div class="activity-desc">Order #7841 from Valve World received</div>
+          </div>
+          <div class="activity-time">2 days ago</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon"> <i class="fas fa-exclamation-triangle"></i> </div>
+          <div class="activity-details">
+            <div class="activity-text">Low stock alert</div>
+            <div class="activity-desc">Ball Valve 1/2" stock is low</div>
+          </div>
+          <div class="activity-time">3 days ago</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supplier Section -->
+    <div class="supplier-section">
+      <div class="section-header">
+        <h2><i class="fas fa-handshake"></i> Top Suppliers</h2>
+      </div>
+      <div class="supplier-grid">
+        <div class="supplier-card">
+          <div class="supplier-name"> <i class="fas fa-building"></i> Pipe Supplies Inc. </div>
+          <div class="supplier-contact"> contact@pipesupplies.com · (555) 123-4567 </div>
+          <div class="supplier-items">
+            <div class="supplier-stat">
+              <div class="supplier-stat-value">42</div>
+              <div class="supplier-stat-label">Items</div>
+            </div>
+            <div class="supplier-stat">
+              <div class="supplier-stat-value">$8,245</div>
+              <div class="supplier-stat-label">Monthly</div>
+            </div>
+            <div class="supplier-stat">
+              <div class="supplier-stat-value">4.8</div>
+              <div class="supplier-stat-label">Rating</div>
+            </div>
+          </div>
+        </div>
+        <div class="supplier-card">
+          <div class="supplier-name"> <i class="fas fa-building"></i> Valve World </div>
+          <div class="supplier-contact"> sales@valveworld.com · (555) 987-6543 </div>
+          <div class="supplier-items">
+            <div class="supplier-stat">
+              <div class="supplier-stat-value">28</div>
+              <div class="supplier-stat-label">Items</div>
+            </div>
+            <div class="supplier-stat">
+              <div class="supplier-stat-value">$5,120</div>
+              <div class="supplier-stat-label">Monthly</div>
+            </div>
+            <div class="supplier-stat">
+              <div class="supplier-stat-value">4.6</div>
+              <div class="supplier-stat-label">Rating</div>
+            </div>
+          </div>
+        </div>
+        <div class="supplier-card">
+          <div class="supplier-name"> <i class="fas fa-building"></i> Tool Masters </div>
+          <div class="supplier-contact"> info@toolmasters.com · (555) 456-7890 </div>
+          <div class="supplier-items">
+            <div class="supplier-stat">
+              <div class="supplier-stat-value">35</div>
+              <div class="supplier-stat-label">Items</div>
+            </div>
+            <div class="supplier-stat">
+              <div class="supplier-stat-value">$6,870</div>
+              <div class="supplier-stat-label">Monthly</div>
+            </div>
+            <div class="supplier-stat">
+              <div class="supplier-stat-value">4.9</div>
+              <div class="supplier-stat-label">Rating</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reorder Section -->
+    <div class="reorder-section">
+      <div class="section-header">
+        <h2><i class="fas fa-cart-plus"></i> Place New Order</h2>
+      </div>
+      <form class="reorder-form">
+        <div class="form-group"> <label for="item">Item</label> <select id="item">
+            <option>Select an item</option>
+            <option>Copper Pipe 1/2"</option>
+            <option>PVC Pipe 3/4"</option>
+            <option>Ball Valve 1/2"</option>
+            <option>Pipe Wrench 14"</option>
+          </select> </div>
+        <div class="form-group"> <label for="quantity">Quantity</label> <input type="number" id="quantity" min="1"
+            value="10"> </div>
+        <div class="form-group"> <label for="supplier">Supplier</label> <select id="supplier">
+            <option>Select a supplier</option>
+            <option>Pipe Supplies Inc.</option>
+            <option>Valve World</option>
+            <option>Tool Masters</option>
+          </select> </div>
+        <div class="form-group"> <label for="urgency">Urgency</label> <select id="urgency">
+            <option>Normal</option>
+            <option>High Priority</option>
+            <option>Emergency</option>
+          </select> </div>
+        <div class="form-actions"> <button type="button" class="btn btn-secondary">Cancel</button> <button type="submit"
+            class="btn btn-primary">Place Order</button> </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add Inventory Modal -->
+<div class="modal" id="addInventoryModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fas fa-plus-circle"></i> Add New Inventory Item</h3>
+      <button class="close-modal" id="closeModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form class="modal-form" id="inventoryForm">
+        <div class="form-group">
+          <label for="itemName">Item Name</label>
+          <input type="text" id="itemName" placeholder="Enter item name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="itemCategory">Category</label>
+          <select id="itemCategory" required>
+            <option value="">Select category</option>
+            <option value="pipes">Pipes</option>
+            <option value="fittings">Fittings</option>
+            <option value="tools">Tools</option>
+            <option value="valves">Valves</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="itemSKU">SKU</label>
+          <input type="text" id="itemSKU" placeholder="Enter SKU" required>
+        </div>
+
+        <div class="form-group">
+          <label for="itemStock">Stock Quantity</label>
+          <input type="number" id="itemStock" placeholder="Enter quantity" min="0" required>
+        </div>
+
+        <div class="form-group">
+          <label for="itemPrice">Price ($)</label>
+          <input type="number" id="itemPrice" placeholder="Enter price" min="0" step="0.01" required>
+        </div>
+
+        <div class="form-group">
+          <label for="itemSupplier">Supplier</label>
+          <select id="itemSupplier">
+            <option value="">Select supplier</option>
+            <option value="pipe-supplies">Pipe Supplies Inc.</option>
+            <option value="valve-world">Valve World</option>
+            <option value="tool-masters">Tool Masters</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="itemDescription">Description</label>
+          <textarea id="itemDescription" placeholder="Enter item description" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="itemLocation">Storage Location</label>
+          <input type="text" id="itemLocation" placeholder="Enter storage location">
+        </div>
+
+        <div class="form-group">
+          <label for="itemMinStock">Minimum Stock Level</label>
+          <input type="number" id="itemMinStock" placeholder="Enter minimum stock" min="0">
+        </div>
+
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+      <button type="button" class="btn btn-primary" id="saveBtn">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Info Modal -->
+<div class="modal-customer" id="customerInfoModal">
+  <div class="modal-customer-content">
+    <div class="modal-customer-header">
+      <h3><i class="fas fa-user"></i> Customer Information</h3>
+      <button class="close-customer-modal" id="closeCustomerModal">&times;</button>
+    </div>
+
+    <div class="modal-customer-body">
+      <form id="customerForm">
+        <div class="form-group">
+          <label for="custName">Full Name</label>
+          <input type="text" id="custName" placeholder="Enter full name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="custEmail">Email</label>
+          <input type="email" id="custEmail" placeholder="Enter email address" required>
+        </div>
+
+        <div class="form-group">
+          <label for="custPhone">Phone Number</label>
+          <input type="tel" id="custPhone" placeholder="Enter phone number" required>
+        </div>
+
+        <div class="form-group">
+          <label for="custAddress">Address</label>
+          <textarea id="custAddress" placeholder="Enter address" rows="3" required></textarea>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-customer-footer">
+      <button type="button" class="btn btn-secondary" id="cancelCustomerBtn">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="saveCustomerBtn">Save Info</button>
+    </div>
+  </div>
+</div>
+
+<!-- SweetAlert2 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // ==============================
+    // Elements
+    // ==============================
+    const addInventoryBtn = document.getElementById('addInventoryBtn');
+    const addInventoryModal = document.getElementById('addInventoryModal');
+    const closeModal = document.getElementById('closeModal');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const inventoryForm = document.getElementById('inventoryForm');
+    const searchInput = document.querySelector('.search-box input');
+    const filterBtn = document.getElementById('filterBtn');
+    const filterDropdown = document.getElementById('filterDropdown');
+    const filterOptions = document.querySelectorAll('.filter-option');
+    const tbody = document.querySelector('.inventory-table tbody');
+
+    // Quick Action Buttons
+    const quickAddBtn = document.getElementById('quickAddBtn');
+    const quickOrderBtn = document.getElementById('quickOrderBtn');
+    const quickReportBtn = document.getElementById('quickReportBtn');
+    const quickExportBtn = document.getElementById('quickExportBtn');
+    const quickScanBtn = document.getElementById('quickScanBtn');
+    const quickAuditBtn = document.getElementById('quickAuditBtn');
+
+    // Quick Actions Event Listeners
+    quickAddBtn.addEventListener('click', () => {
+      addInventoryModal.classList.add('show');
+    });
+
+    quickOrderBtn.addEventListener('click', () => {
+      document.querySelector('.reorder-section').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    quickReportBtn.addEventListener('click', () => {
+      Swal.fire({
+        icon: 'info',
+        title: 'Generate Report',
+        text: 'Inventory report generation started. You will receive it shortly.',
+        timer: 2000,
+        showConfirmButton: false
+      });
+    });
+
+    quickExportBtn.addEventListener('click', () => {
+      Swal.fire({
+        icon: 'success',
+        title: 'Export Data',
+        text: 'Your inventory data has been exported successfully.',
+        timer: 2000,
+        showConfirmButton: false
+      });
+    });
+
+    quickScanBtn.addEventListener('click', () => {
+      Swal.fire({
+        icon: 'info',
+        title: 'Barcode Scanner',
+        text: 'Barcode scanner activated. Point your camera at a barcode.',
+        timer: 2000,
+        showConfirmButton: false
+      });
+    });
+
+    quickAuditBtn.addEventListener('click', () => {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Stock Audit',
+        text: 'Starting stock audit process. This may take a few minutes.',
+        timer: 2000,
+        showConfirmButton: false
+      });
+    });
+
+    // ✅ Load data from backend
+    fetch('/inventory/get_inventory/')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.items && data.items.length > 0) {
+          data.items.forEach((item) => addItemToTable(item));
+        }
+      })
+      .catch((err) => console.error('❌ Error loading inventory:', err));
+    // ==============================
+    // Modal Controls
+    // ==============================
+    const openModal = () => addInventoryModal.classList.add('show');
+    const closeInventoryModal = () => {
+      addInventoryModal.classList.remove('show');
+      inventoryForm.reset();
+      saveBtn.dataset.editing = '';
+    };
+
+    addInventoryBtn.addEventListener('click', openModal);
+    closeModal.addEventListener('click', closeInventoryModal);
+    cancelBtn.addEventListener('click', closeInventoryModal);
+    addInventoryModal.addEventListener('click', (e) => {
+      if (e.target === addInventoryModal) closeInventoryModal();
+    });
+
+    // ==============================
+    // Save or Update Inventory Item
+    // ==============================
+    saveBtn.addEventListener('click', function () {
+      const item = {
+        name: document.getElementById('itemName').value.trim(),
+        category: document.getElementById('itemCategory').value,
+        sku: document.getElementById('itemSKU').value.trim(),
+        stock: parseInt(document.getElementById('itemStock').value),
+        price: parseFloat(document.getElementById('itemPrice').value),
+        supplier: document.getElementById('itemSupplier').value || null,
+        description: document.getElementById('itemDescription').value || null,
+        location: document.getElementById('itemLocation').value || null,
+        minStock: parseInt(document.getElementById('itemMinStock').value || 0),
+        date_added: new Date().toISOString()
+      };
+
+      if (!item.name || !item.category || !item.sku || isNaN(item.stock) || isNaN(item.price)) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Missing Fields',
+          text: '⚠️ Please fill in all required fields before saving.',
+        });
+        return;
+      }
+
+      const isEditing = saveBtn.dataset.editing;
+
+      if (isEditing) {
+        const row = document.querySelector(`tr[data-sku="${isEditing}"]`);
+        if (row) {
+          row.innerHTML = rowTemplate(item);
+          attachRowEvents(row);
+          Swal.fire({
+            icon: 'success',
+            title: 'Item Updated',
+            text: 'Inventory item updated successfully.',
+            timer: 1500,
+            showConfirmButton: false,
+          });
+        }
+        closeInventoryModal();
+        return;
+      }
+
+      // ✅ Create new record via backend
+      fetch('/inventory/add_inventory/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken'),
+        },
+        body: JSON.stringify(item),
+      })
+        .then(async (response) => {
+          const text = await response.text();
+          const data = JSON.parse(text);
+          if (data.success) {
+            Swal.fire({
+              icon: 'success',
+              title: 'Item Added!',
+              text: 'Inventory item added successfully.',
+              timer: 1500,
+              showConfirmButton: false,
+            });
+            addItemToTable(item);
+            closeInventoryModal();
+          } else {
+            Swal.fire({ icon: 'error', title: 'Error', text: data.error });
+          }
+        })
+        .catch((err) =>
+          Swal.fire({
+            icon: 'error',
+            title: 'Network Error',
+            text: '❌ Error saving item: ' + err,
+          })
+        );
+    });
+
+    // ==============================
+    // Helper Functions
+    // ==============================
+    function getCookie(name) {
+      const cookie = document.cookie.split('; ').find((c) => c.startsWith(name + '='));
+      return cookie ? decodeURIComponent(cookie.split('=')[1]) : null;
+    }
+
+    function rowTemplate(item) {
+      const status = item.stock <= item.minStock ? 'Low Stock' : 'In Stock';
+      return `
+      <td>${item.name}</td>
+      <td>${item.category}</td>
+      <td>${item.sku}</td>
+      <td>${item.stock}</td>
+      <td>$${item.price.toFixed(2)}</td>
+      <td>${status}</td>
+      <td class="action-icons">
+        <i class="fas fa-eye view-icon" title="View"></i>
+        <i class="fas fa-edit edit-icon" title="Edit"></i>
+        <i class="fas fa-trash delete-icon" title="Delete"></i>
+      </td>`;
+    }
+
+    function addItemToTable(item) {
+      const row = document.createElement('tr');
+      row.dataset.sku = item.sku;
+      row.innerHTML = rowTemplate(item);
+      tbody.appendChild(row);
+      attachRowEvents(row);
+    }
+
+    function attachRowEvents(row) {
+      row.querySelector('.view-icon').addEventListener('click', () => {
+        Swal.fire({
+          title: `<b>${row.children[0].textContent}</b>`,
+          html: `
+          <p><b>Category:</b> ${row.children[1].textContent}</p>
+          <p><b>SKU:</b> ${row.children[2].textContent}</p>
+          <p><b>Stock:</b> ${row.children[3].textContent}</p>
+          <p><b>Price:</b> ${row.children[4].textContent}</p>
+          <p><b>Status:</b> ${row.children[5].textContent}</p>
+        `,
+          icon: 'info',
+          confirmButtonColor: '#5b7fff',
+        });
+      });
+
+      row.querySelector('.edit-icon').addEventListener('click', () => {
+        document.getElementById('itemName').value = row.children[0].textContent;
+        document.getElementById('itemCategory').value = row.children[1].textContent;
+        document.getElementById('itemSKU').value = row.children[2].textContent;
+        document.getElementById('itemStock').value = parseInt(row.children[3].textContent);
+        document.getElementById('itemPrice').value = parseFloat(row.children[4].textContent.replace('$', ''));
+        saveBtn.dataset.editing = row.children[2].textContent;
+        openModal();
+      });
+
+      row.querySelector('.delete-icon').addEventListener('click', () => {
+        Swal.fire({
+          title: 'Delete Item?',
+          text: `Are you sure you want to delete "${row.children[0].textContent}"?`,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes, delete it!',
+          cancelButtonText: 'Cancel',
+          confirmButtonColor: '#ef4444',
+        }).then((result) => {
+          if (result.isConfirmed) {
+            row.remove();
+            Swal.fire({
+              icon: 'success',
+              title: 'Deleted!',
+              text: 'Item removed from inventory.',
+              timer: 1500,
+              showConfirmButton: false,
+            });
+          }
+        });
+      });
+    }
+
+    // ==============================
+    // Search Filter
+    // ==============================
+    searchInput.addEventListener('input', function () {
+      const filter = this.value.toLowerCase();
+      document.querySelectorAll('.inventory-table tbody tr').forEach((row) => {
+        row.style.display = row.textContent.toLowerCase().includes(filter) ? '' : 'none';
+      });
+    });
+
+    // ==============================
+    // Filter Dropdown
+    // ==============================
+    filterBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      filterDropdown.classList.toggle('show');
+    });
+
+    document.addEventListener('click', () => filterDropdown.classList.remove('show'));
+
+    filterOptions.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const type = opt.dataset.filter;
+        document.querySelectorAll('.inventory-table tbody tr').forEach((row) => {
+          const stock = parseInt(row.children[3].textContent);
+          if (
+            type === 'all' ||
+            (type === 'low-stock' && stock <= 5) ||
+            (type === 'out-of-stock' && stock === 0) ||
+            (type === 'high-stock' && stock > 50)
+          ) {
+            row.style.display = '';
+          } else {
+            row.style.display = 'none';
+          }
+        });
+        filterBtn.innerHTML = `<i class="fas fa-filter"></i> ${opt.textContent}`;
+        filterDropdown.classList.remove('show');
+      });
+    });
+  });
+
+  // ==============================
+  // PLACE ORDER & CUSTOMER MODAL
+  // ==============================
+  // ==============================
+  // Customer Modal Script (FINAL)
+  // ==============================
+
+  // Elements
+  const placeOrderBtn = document.querySelector('.reorder-form .btn-primary');
+  const customerModal = document.getElementById('customerInfoModal');
+  const closeCustomerModal = document.getElementById('closeCustomerModal');
+  const cancelCustomerBtn = document.getElementById('cancelCustomerBtn');
+  const saveCustomerBtn = document.getElementById('saveCustomerBtn');
+
+  // Form fields
+  const itemSelect = document.getElementById('item');
+  const qtyInput = document.getElementById('quantity');
+  const supplierSelect = document.getElementById('supplier');
+  const urgencySelect = document.getElementById('urgency');
+
+  // Helper: inline error animation
+  function showError(field) {
+    field.style.border = "1px solid var(--danger)";
+    field.classList.add("shake");
+    setTimeout(() => {
+      field.style.border = "";
+      field.classList.remove("shake");
+    }, 800);
+  }
+
+  // ✅ Validate before opening modal
+  if (placeOrderBtn) {
+    placeOrderBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+
+      let isValid = true;
+
+      if (itemSelect.value === "Select an item" || itemSelect.value.trim() === "") {
+        showError(itemSelect);
+        isValid = false;
+      }
+      if (!qtyInput.value || qtyInput.value <= 0) {
+        showError(qtyInput);
+        isValid = false;
+      }
+      if (supplierSelect.value === "Select a supplier" || supplierSelect.value.trim() === "") {
+        showError(supplierSelect);
+        isValid = false;
+      }
+      if (urgencySelect.value.trim() === "") {
+        showError(urgencySelect);
+        isValid = false;
+      }
+
+      if (!isValid) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Missing Fields',
+          text: '⚠️ Please fill all required fields before placing the order.',
+        });
+        return;
+      }
+
+      // ✅ Open modal
+      customerModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    });
+  }
+
+  // ✅ Close modal
+  [closeCustomerModal, cancelCustomerBtn].forEach((btn) => {
+    btn.addEventListener('click', () => {
+      customerModal.style.display = 'none';
+      document.body.style.overflow = 'auto';
+    });
+  });
+
+  // ✅ Save Info → Send to backend
+  saveCustomerBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById('custName').value.trim();
+    const email = document.getElementById('custEmail').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    const address = document.getElementById('custAddress').value.trim();
+
+    if (!name || !email || !phone || !address) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Incomplete Info',
+        text: '⚠️ Please fill all customer information fields!',
+      });
+      return;
+    }
+
+    // ✅ Prepare order data
+    const orderData = {
+      vendor: supplierSelect.value,
+      product: itemSelect.value,
+      quantity: qtyInput.value,
+      urgency: urgencySelect.value,
+      name: name,
+      email: email,
+      phone: phone,
+      address: address
+    };
+
+    console.log("📦 Sending order:", orderData);
+
+    // ✅ Send to backend (place_order)
+    fetch("/inventory/place_order/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(orderData),
+    })
+      .then(async (response) => {
+        const text = await response.text();
+        const data = JSON.parse(text);
+
+        if (data.success) {
+          Swal.fire({
+            icon: "success",
+            title: "Order Placed!",
+            text: "🎉 Your order has been placed successfully! You'll receive an email confirmation soon.",
+            timer: 2000,
+            showConfirmButton: false,
+          });
+          customerModal.style.display = 'none';
+          document.body.style.overflow = 'auto';
+        } else {
+          Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: data.error || "Something went wrong while placing the order.",
+          });
+        }
+      })
+      .catch((error) => {
+        console.error("❌ Error:", error);
+        Swal.fire({
+          icon: "error",
+          title: "Network Error",
+          text: "⚠️ Unable to connect to the server. Please try again.",
+        });
+      });
+  });
+
+</script>
+
+{% endblock %}

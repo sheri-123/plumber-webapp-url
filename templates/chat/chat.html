@@ -1,0 +1,2077 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+  :root {
+    --bg: #0f1724;
+    --panel: #0b1220;
+    --muted: #9aa4b2;
+    --accent: #00c2a8;
+    --accent-2: #5b7fff;
+    --glass: rgba(255, 255, 255, 0.04);
+    --text-primary: #e6eef6;
+    --text-secondary: #94a3b8;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+    --border-radius: 12px;
+    --transition: all 0.3s ease;
+    --header-height: 70px;
+    --purple: #8B5CF6;
+    --pink: #EC4899;
+    --cyan: #06B6D4;
+  }
+
+  /* Light Theme */
+  [data-theme="light"] {
+    --bg: #f8fafc;
+    --panel: #ffffff;
+    --muted: #64748b;
+    --text-primary: #1e293b;
+    --text-secondary: #475569;
+    --glass: rgba(0, 0, 0, 0.04);
+  }
+
+  /* Water Theme */
+  [data-theme="water"] {
+    --bg: #0a2e36;
+    --panel: #083038;
+    --accent: #27fbdf;
+    --accent-2: #14ccb6;
+    --text-primary: #e6eef6;
+    --text-secondary: #8fbbbd;
+  }
+
+  /* Military Theme */
+  [data-theme="military"] {
+    --bg: #2d4a2d;
+    --panel: #223622;
+    --accent: #9eb467;
+    --accent-2: #7d8c4a;
+    --text-primary: #e6eef6;
+    --text-secondary: #a8b89a;
+  }
+
+  .chat-container {
+    display: flex;
+    height: calc(100vh - 180px);
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Contacts sidebar */
+  .chat-contacts {
+    width: 350px;
+    background: var(--glass);
+    border-right: 1px solid var(--glass);
+    overflow-y: auto;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+  }
+
+  .contacts-header {
+    padding: 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--glass);
+  }
+
+  .contacts-header h2 {
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    margin: 0 0 5px 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .contacts-header h2 i {
+    margin-right: 10px;
+    color: var(--accent);
+  }
+
+  .contacts-header p {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .search-box {
+    position: relative;
+    margin: 20px;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 12px 15px 12px 45px;
+    border-radius: 20px;
+    border: none;
+    background: var(--bg);
+    color: var(--text-primary);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  }
+
+  .search-box i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+  }
+
+  .contact-list {
+    list-style: none;
+    padding: 0 15px;
+    margin: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    border-radius: var(--border-radius);
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+  }
+
+  .contact-item:hover,
+  .contact-item.active {
+    background: var(--accent);
+    box-shadow: 0 5px 15px rgba(0, 194, 168, 0.3);
+  }
+
+  .contact-item:hover .contact-name,
+  .contact-item:hover .contact-lastmsg,
+  .contact-item.active .contact-name,
+  .contact-item.active .contact-lastmsg {
+    color: white;
+  }
+
+  .contact-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-right: 15px;
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+    font-size: 1.2rem;
+    position: relative;
+  }
+
+  .contact-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .contact-status {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid white;
+  }
+
+  .status-online {
+    background: var(--success);
+  }
+
+  .status-offline {
+    background: var(--muted);
+  }
+
+  .status-busy {
+    background: var(--danger);
+  }
+
+  .status-away {
+    background: var(--warning);
+  }
+
+  .contact-info {
+    flex: 1;
+  }
+
+  .contact-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+
+  .contact-name {
+    color: var(--text-primary);
+    font-weight: 600;
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .contact-time {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .contact-lastmsg {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+    display: flex;
+    align-items: center;
+  }
+
+  .contact-lastmsg i {
+    margin-right: 5px;
+    color: var(--accent);
+  }
+
+  .contact-badge {
+    background: var(--danger);
+    color: white;
+    border-radius: 50%;
+    min-width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    margin-left: 10px;
+    padding: 0 5px;
+  }
+
+  /* Chat area */
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%2300c2a8' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+    position: relative;
+  }
+
+  .chat-header {
+    padding: 15px 25px;
+    border-bottom: 1px solid var(--glass);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--panel);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  }
+
+  .chat-header-left {
+    display: flex;
+    align-items: center;
+  }
+
+  .chat-header-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-right: 15px;
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+    font-size: 1.1rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  }
+
+  .chat-header-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .chat-header-info {
+    flex: 1;
+  }
+
+  .chat-header-info h3 {
+    color: var(--text-primary);
+    margin: 0 0 5px 0;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .chat-header-info p {
+    color: var(--accent);
+    margin: 0;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .chat-header-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .chat-header-actions button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: var(--transition);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chat-header-actions button:hover {
+    color: var(--accent);
+    background: var(--glass);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+
+  .status-online {
+    background: var(--success);
+  }
+
+  .status-offline {
+    background: var(--muted);
+  }
+
+  .status-busy {
+    background: var(--danger);
+  }
+
+  .status-away {
+    background: var(--warning);
+  }
+
+  /* Chat messages */
+  .chat-messages {
+    flex: 1;
+    padding: 25px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .message {
+    display: flex;
+    margin-bottom: 20px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .message.received {
+    justify-content: flex-start;
+  }
+
+  .message.sent {
+    justify-content: flex-end;
+  }
+
+  .message-content {
+    max-width: 70%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    position: relative;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  }
+
+  .received .message-content {
+    background: var(--panel);
+    color: var(--text-primary);
+    border-top-left-radius: 4px;
+  }
+
+  .sent .message-content {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: white;
+    border-top-right-radius: 4px;
+  }
+
+  .message-time {
+    font-size: 0.7rem;
+    margin-top: 5px;
+    opacity: 0.8;
+    text-align: right;
+  }
+
+  .message-status {
+    font-size: 0.7rem;
+    margin-top: 2px;
+    opacity: 0.7;
+    text-align: right;
+  }
+
+  .message-typing {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .typing-indicator {
+    display: flex;
+    align-items: center;
+    margin-left: 10px;
+  }
+
+  .typing-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    margin: 0 2px;
+    animation: typingAnimation 1.4s infinite ease-in-out;
+  }
+
+  .typing-dot:nth-child(1) { animation-delay: 0s; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  /* Last Seen */
+  .last-seen {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-left: 8px;
+  }
+
+  /* Input area */
+  .chat-input {
+    padding: 20px;
+    background: var(--panel);
+    border-top: 1px solid var(--glass);
+    display: flex;
+    align-items: center;
+  }
+
+  .chat-input-actions {
+    display: flex;
+    gap: 10px;
+    margin-right: 15px;
+  }
+
+  .chat-input-actions button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: var(--transition);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chat-input-actions button:hover {
+    color: var(--accent);
+    background: var(--glass);
+  }
+
+  .chat-input form {
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .chat-input input {
+    flex: 1;
+    padding: 14px 15px;
+    border-radius: 20px;
+    border: 1px solid var(--glass);
+    background: var(--bg);
+    color: var(--text-primary);
+    margin-right: 10px;
+  }
+
+  .chat-input button[type="submit"] {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 4px 10px rgba(0, 194, 168, 0.3);
+  }
+
+  .chat-input button[type="submit"]:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 15px rgba(0, 194, 168, 0.4);
+  }
+
+  /* Message types */
+  .message-file {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    margin: 5px 0;
+  }
+
+  .message-file i {
+    margin-right: 8px;
+    color: var(--accent);
+  }
+
+  .message-image {
+    max-width: 200px;
+    border-radius: 8px;
+    margin: 5px 0;
+    cursor: pointer;
+  }
+
+  /* Chat stats */
+  .chat-stats {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 25px;
+    background: var(--glass);
+    border-top: 1px solid var(--glass);
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  /* Mobile Toggle */
+  .mobile-toggle {
+    display: none;
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 100;
+    box-shadow: 0 4px 10px rgba(0, 194, 168, 0.3);
+  }
+
+  /* Responsive */
+  @media (max-width: 1200px) {
+    .chat-container {
+      height: calc(100vh - 160px);
+    }
+    
+    .chat-contacts {
+      width: 320px;
+    }
+    
+    .contact-avatar {
+      width: 48px;
+      height: 48px;
+      font-size: 1.1rem;
+    }
+    
+    .contact-lastmsg {
+      max-width: 160px;
+    }
+  }
+
+  @media (max-width: 992px) {
+    .chat-container {
+      height: calc(100vh - 150px);
+      position: relative;
+    }
+
+    .chat-contacts {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      transform: translateX(-100%);
+    }
+
+    .chat-contacts.active {
+      transform: translateX(0);
+    }
+
+    .chat-area {
+      width: 100%;
+    }
+    
+    .mobile-toggle {
+      display: flex;
+    }
+    
+    .message-content {
+      max-width: 80%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .chat-container {
+      height: calc(100vh - 140px);
+      border-radius: 10px;
+    }
+    
+    .contacts-header {
+      padding: 15px;
+    }
+    
+    .contacts-header h2 {
+      font-size: 1.3rem;
+    }
+    
+    .search-box {
+      margin: 15px;
+    }
+    
+    .contact-list {
+      padding: 0 10px;
+    }
+    
+    .contact-item {
+      padding: 12px;
+    }
+    
+    .contact-avatar {
+      width: 44px;
+      height: 44px;
+      margin-right: 12px;
+      font-size: 1rem;
+    }
+    
+    .chat-header {
+      padding: 12px 15px;
+    }
+    
+    .chat-header-avatar {
+      width: 44px;
+      height: 44px;
+      margin-right: 12px;
+      font-size: 1rem;
+    }
+    
+    .chat-messages {
+      padding: 15px;
+    }
+    
+    .message-content {
+      max-width: 85%;
+      padding: 10px 14px;
+    }
+    
+    .chat-input {
+      padding: 15px;
+    }
+    
+    .chat-input-actions {
+      margin-right: 10px;
+      gap: 8px;
+    }
+    
+    .chat-input-actions button,
+    .chat-input button[type="submit"] {
+      width: 40px;
+      height: 40px;
+    }
+    
+    .chat-stats {
+      padding: 12px 15px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    
+    .stat-item {
+      flex: 1;
+      min-width: 80px;
+    }
+    
+    .message-image {
+      max-width: 180px;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .chat-container {
+      height: calc(100vh - 130px);
+      border-radius: 8px;
+    }
+    
+    .contacts-header {
+      padding: 12px 15px;
+    }
+    
+    .contacts-header h2 {
+      font-size: 1.2rem;
+    }
+    
+    .contacts-header p {
+      font-size: 0.8rem;
+    }
+    
+    .search-box {
+      margin: 12px 15px;
+    }
+    
+    .search-box input {
+      padding: 10px 15px 10px 40px;
+    }
+    
+    .contact-list {
+      padding: 0 8px;
+    }
+    
+    .contact-item {
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    
+    .contact-avatar {
+      width: 40px;
+      height: 40px;
+      margin-right: 10px;
+      font-size: 0.9rem;
+    }
+    
+    .contact-name {
+      font-size: 0.95rem;
+    }
+    
+    .contact-time {
+      font-size: 0.75rem;
+    }
+    
+    .contact-lastmsg {
+      font-size: 0.85rem;
+      max-width: 140px;
+    }
+    
+    .chat-header {
+      padding: 10px 12px;
+    }
+    
+    .chat-header-avatar {
+      width: 40px;
+      height: 40px;
+      margin-right: 10px;
+      font-size: 0.9rem;
+    }
+    
+    .chat-header-info h3 {
+      font-size: 1rem;
+    }
+    
+    .chat-header-info p {
+      font-size: 0.8rem;
+    }
+    
+    .chat-header-actions button {
+      width: 36px;
+      height: 36px;
+      font-size: 1rem;
+    }
+    
+    .chat-messages {
+      padding: 12px;
+    }
+    
+    .message {
+      margin-bottom: 15px;
+    }
+    
+    .message-content {
+      max-width: 90%;
+      padding: 8px 12px;
+    }
+    
+    .message-time {
+      font-size: 0.65rem;
+    }
+    
+    .chat-input {
+      padding: 12px;
+    }
+    
+    .chat-input-actions {
+      margin-right: 8px;
+      gap: 5px;
+    }
+    
+    .chat-input-actions button {
+      width: 36px;
+      height: 36px;
+      font-size: 1.1rem;
+    }
+    
+    .chat-input input {
+      padding: 12px 15px;
+      margin-right: 8px;
+    }
+    
+    .chat-input button[type="submit"] {
+      width: 40px;
+      height: 40px;
+    }
+    
+    .message-image {
+      max-width: 160px;
+    }
+    
+    .emoji-picker {
+      width: 220px;
+      bottom: 70px;
+      left: 10px;
+    }
+    
+    .emoji-grid {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    
+    .emoji {
+      font-size: 1.1rem;
+      padding: 4px;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .contact-lastmsg {
+      max-width: 120px;
+    }
+    
+    .message-content {
+      max-width: 95%;
+    }
+    
+    .chat-input-actions {
+      gap: 3px;
+    }
+    
+    .chat-input-actions button {
+      width: 34px;
+      height: 34px;
+    }
+    
+    .message-image {
+      max-width: 140px;
+    }
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes typingAnimation {
+    0%, 60%, 100% {
+      transform: translateY(0);
+      opacity: 0.5;
+    }
+    30% {
+      transform: translateY(-5px);
+      opacity: 1;
+    }
+  }
+
+  /* Emoji picker */
+  .emoji-picker {
+    position: absolute;
+    bottom: 80px;
+    left: 20px;
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    padding: 15px;
+    width: 250px;
+    display: none;
+    z-index: 100;
+    border: 1px solid var(--glass);
+  }
+
+  .emoji-picker.active {
+    display: block;
+  }
+
+  .emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+
+  .emoji {
+    font-size: 1.2rem;
+    cursor: pointer;
+    text-align: center;
+    padding: 5px;
+    border-radius: 5px;
+    transition: var(--transition);
+  }
+
+  .emoji:hover {
+    background: var(--glass);
+  }
+
+  /* Context menu */
+  .context-menu {
+    position: absolute;
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    padding: 8px 0;
+    z-index: 1000;
+    display: none;
+    border: 1px solid var(--glass);
+  }
+
+  .context-menu.active {
+    display: block;
+  }
+
+  .context-menu-item {
+    padding: 8px 15px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+  }
+
+  .context-menu-item:hover {
+    background: var(--glass);
+  }
+
+  .context-menu-item i {
+    margin-right: 8px;
+    width: 16px;
+    text-align: center;
+  }
+
+  /* Chat filters */
+  .chat-filters {
+    display: flex;
+    gap: 10px;
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--glass);
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    background: var(--bg);
+    border: none;
+    color: var(--text-secondary);
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .filter-btn.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  /* Empty state */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    padding: 40px;
+  }
+
+  .empty-state i {
+    font-size: 3rem;
+    color: var(--muted);
+    margin-bottom: 15px;
+  }
+
+  .empty-state h3 {
+    color: var(--text-primary);
+    margin-bottom: 10px;
+  }
+
+  .empty-state p {
+    color: var(--text-secondary);
+    max-width: 300px;
+  }
+
+  /* Chat Metrics */
+  .chat-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .metric-card {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+  }
+
+  .metric-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    font-size: 1.5rem;
+  }
+
+  .metric-info {
+    flex: 1;
+  }
+
+  .metric-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  .metric-label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+
+  .metric-trend {
+    font-size: 0.8rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: 5px;
+  }
+
+  .trend-up {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--success);
+  }
+
+  .trend-down {
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--danger);
+  }
+
+  /* Quick Actions */
+  .quick-actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    background: var(--panel);
+    border: 1px solid var(--glass);
+    color: var(--text-primary);
+    padding: 10px 15px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+  }
+
+  .action-btn:hover {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  /* Enhanced Contact Info */
+  .contact-details {
+    padding: 15px;
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    margin-top: 15px;
+    display: none;
+  }
+
+  .contact-details.active {
+    display: block;
+  }
+
+  .detail-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+  }
+
+  .detail-item i {
+    width: 20px;
+    margin-right: 10px;
+    color: var(--accent);
+  }
+
+  /* Message Reactions */
+  .message-reactions {
+    display: flex;
+    gap: 5px;
+    margin-top: 5px;
+  }
+
+  .reaction {
+    background: var(--glass);
+    border-radius: 12px;
+    padding: 2px 6px;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .reaction:hover {
+    background: var(--accent);
+    color: white;
+  }
+
+  /* Online Status */
+  .online-count {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 5px;
+  }
+
+  .online-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% {
+      transform: scale(0.95);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    }
+    
+    70% {
+      transform: scale(1);
+      box-shadow: 0 0 0 5px rgba(16, 185, 129, 0);
+    }
+    
+    100% {
+      transform: scale(0.95);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
+  }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'home' %}">Home</a> / Chat
+{% endblock %}
+
+{% block content %}
+<div class="dash">
+  <h1>Customer Chat</h1>
+  <p class="subheading">Connect with your customers and provide instant support</p>
+
+  <!-- Chat Metrics -->
+  <div class="chat-metrics">
+    <div class="metric-card">
+      <div class="metric-icon" style="background: rgba(0, 194, 168, 0.2); color: var(--accent);">
+        <i class="fas fa-comments"></i>
+      </div>
+      <div class="metric-info">
+        <h3 class="metric-value">247</h3>
+        <p class="metric-label">Total Conversations</p>
+      </div>
+      <span class="metric-trend trend-up">+12%</span>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background: rgba(16, 185, 129, 0.2); color: var(--success);">
+        <i class="fas fa-clock"></i>
+      </div>
+      <div class="metric-info">
+        <h3 class="metric-value">2.3m</h3>
+        <p class="metric-label">Avg. Response Time</p>
+      </div>
+      <span class="metric-trend trend-down">-5%</span>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background: rgba(59, 130, 246, 0.2); color: var(--info);">
+        <i class="fas fa-smile"></i>
+      </div>
+      <div class="metric-info">
+        <h3 class="metric-value">94%</h3>
+        <p class="metric-label">Satisfaction Rate</p>
+      </div>
+      <span class="metric-trend trend-up">+3%</span>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background: rgba(139, 92, 246, 0.2); color: var(--purple);">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="metric-info">
+        <h3 class="metric-value">18</h3>
+        <p class="metric-label">Active Now</p>
+      </div>
+      <div class="online-count">
+        <div class="online-dot"></div>
+        <span>Live</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <button class="action-btn" id="broadcast-btn">
+      <i class="fas fa-bullhorn"></i>
+      Broadcast Message
+    </button>
+    <button class="action-btn" id="canned-btn">
+      <i class="fas fa-comment-alt"></i>
+      Canned Responses
+    </button>
+    <button class="action-btn" id="export-btn">
+      <i class="fas fa-download"></i>
+      Export Chats
+    </button>
+    <button class="action-btn" id="settings-btn">
+      <i class="fas fa-cog"></i>
+      Chat Settings
+    </button>
+  </div>
+
+  <div class="chat-container">
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" id="contacts-toggle">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Contacts sidebar -->
+    <div class="chat-contacts" id="chat-contacts">
+      <div class="contacts-header">
+        <h2><i class="fas fa-comments"></i> Conversations</h2>
+        <p>Recent chats with your customers</p>
+        <div class="online-count">
+          <div class="online-dot"></div>
+          <span>12 customers online now</span>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="contact-search" placeholder="Search contacts...">
+      </div>
+
+      <div class="chat-filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="unread">Unread</button>
+        <button class="filter-btn" data-filter="online">Online</button>
+        <button class="filter-btn" data-filter="archived">Archived</button>
+        <button class="filter-btn" data-filter="priority">Priority</button>
+      </div>
+
+      <!-- Dynamic contacts list -->
+      <ul class="contact-list" id="contact-list"></ul>
+    </div>
+
+    <!-- Chat area -->
+    <div class="chat-area">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <div class="chat-header-avatar">
+            <span id="chat-avatar">?</span>
+          </div>
+          <div class="chat-header-info">
+            <h3 id="chat-name">Select a contact</h3>
+            <p id="chat-status">Choose a conversation to start chatting</p>
+          </div>
+        </div>
+        <div class="chat-header-actions">
+          <button id="call-btn" type="button" title="Voice Call"><i class="fas fa-phone"></i></button>
+          <button id="video-btn" type="button" title="Video Call"><i class="fas fa-video"></i></button>
+          <button id="info-btn" type="button" title="Contact Info"><i class="fas fa-info-circle"></i></button>
+          <button id="menu-btn" type="button" title="More Options"><i class="fas fa-ellipsis-v"></i></button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="chat-messages" id="chat-messages">
+        <div class="empty-state">
+          <i class="fas fa-comments"></i>
+          <h3>No Conversation Selected</h3>
+          <p>Select a contact from the list to start chatting or use the search to find customers.</p>
+        </div>
+      </div>
+
+      <!-- Contact Details -->
+      <div class="contact-details" id="contact-details">
+        <div class="detail-item">
+          <i class="fas fa-envelope"></i>
+          <span id="detail-email">No contact selected</span>
+        </div>
+        <div class="detail-item">
+          <i class="fas fa-phone"></i>
+          <span id="detail-phone">No contact selected</span>
+        </div>
+        <div class="detail-item">
+          <i class="fas fa-map-marker-alt"></i>
+          <span id="detail-location">No contact selected</span>
+        </div>
+        <div class="detail-item">
+          <i class="fas fa-clock"></i>
+          <span id="detail-joined">No contact selected</span>
+        </div>
+      </div>
+
+      <!-- Typing indicator -->
+      <div class="message-typing" id="typing-indicator" style="display: none;">
+        <span id="typing-text"></span>
+        <div class="typing-indicator">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="chat-input">
+        <div class="chat-input-actions">
+          <button id="emoji-btn" type="button" title="Emoji"><i class="far fa-smile"></i></button>
+          <button id="file-btn" type="button" title="Attach File"><i class="fas fa-paperclip"></i></button>
+          <button id="image-btn" type="button" title="Send Image"><i class="fas fa-image"></i></button>
+          <input type="file" id="file-input" style="display:none;" accept="*" />
+          <input type="file" id="image-input" style="display:none;" accept="image/*" />
+        </div>
+        <form id="chat-form">
+          <input type="text" id="chat-message-input" placeholder="Type your message...">
+          <button type="submit" id="chat-message-submit"><i class="fas fa-paper-plane"></i></button>
+        </form>
+      </div>
+
+      <!-- Emoji Picker -->
+      <div class="emoji-picker" id="emoji-picker">
+        <div class="emoji-grid" id="emoji-grid">
+          <!-- Emojis will be populated by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Context Menu -->
+      <div class="context-menu" id="context-menu">
+        <div class="context-menu-item" data-action="reply"><i class="fas fa-reply"></i> Reply</div>
+        <div class="context-menu-item" data-action="copy"><i class="fas fa-copy"></i> Copy</div>
+        <div class="context-menu-item" data-action="delete"><i class="fas fa-trash"></i> Delete</div>
+        <div class="context-menu-item" data-action="forward"><i class="fas fa-share"></i> Forward</div>
+        <div class="context-menu-item" data-action="react"><i class="fas fa-smile"></i> Add Reaction</div>
+      </div>
+
+      <!-- Chat Stats -->
+      <div class="chat-stats" id="chat-stats" style="display: none;">
+        <div class="stat-item">
+          <div class="stat-value" id="total-messages">0</div>
+          <div class="stat-label">Messages</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="response-time">0s</div>
+          <div class="stat-label">Avg. Response</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="customer-satisfaction">0%</div>
+          <div class="stat-label">Satisfaction</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="resolution-rate">0%</div>
+          <div class="stat-label">Resolution Rate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    let selectedRoom = null;
+    let selectedContact = null;
+    let isTyping = false;
+    let typingTimer = null;
+    let messageCount = 0;
+    let contactsVisible = window.innerWidth > 992;
+
+    // Enhanced dummy contacts with more data
+    const contacts = [
+      { 
+        id: 1, 
+        room: "room1", 
+        name: "Ali Khan", 
+        initials: "AK", 
+        last_message: "Hello! I need help with my order", 
+        status: "Online", 
+        unread: 3, 
+        last_seen: "2 min ago",
+        email: "ali.khan@example.com",
+        phone: "+1 234 567 8900",
+        location: "New York, USA",
+        join_date: "2023-01-15",
+        priority: "high"
+      },
+      { 
+        id: 2, 
+        room: "room2", 
+        name: "Sara Ahmed", 
+        initials: "SA", 
+        last_message: "How are you? I have a question about pricing", 
+        status: "Offline", 
+        unread: 0, 
+        last_seen: "5 hours ago",
+        email: "sara.ahmed@example.com",
+        phone: "+1 234 567 8901",
+        location: "London, UK",
+        join_date: "2023-02-20",
+        priority: "medium"
+      },
+      { 
+        id: 3, 
+        room: "room3", 
+        name: "Usman Raza", 
+        initials: "UR", 
+        last_message: "Testing chat functionality...", 
+        status: "Online", 
+        unread: 1, 
+        last_seen: "Just now",
+        email: "usman.raza@example.com",
+        phone: "+1 234 567 8902",
+        location: "Dubai, UAE",
+        join_date: "2023-03-10",
+        priority: "high"
+      },
+      { 
+        id: 4, 
+        room: "room4", 
+        name: "Fatima Noor", 
+        initials: "FN", 
+        last_message: "Thanks for your help! 😊", 
+        status: "Away", 
+        unread: 0, 
+        last_seen: "30 min ago",
+        email: "fatima.noor@example.com",
+        phone: "+1 234 567 8903",
+        location: "Toronto, Canada",
+        join_date: "2023-01-05",
+        priority: "low"
+      },
+      { 
+        id: 5, 
+        room: "room5", 
+        name: "Michael Chen", 
+        initials: "MC", 
+        last_message: "Can you send me the documents?", 
+        status: "Busy", 
+        unread: 2, 
+        last_seen: "1 hour ago",
+        email: "michael.chen@example.com",
+        phone: "+1 234 567 8904",
+        location: "Sydney, Australia",
+        join_date: "2023-04-15",
+        priority: "medium"
+      },
+      { 
+        id: 6, 
+        room: "room6", 
+        name: "Emma Wilson", 
+        initials: "EW", 
+        last_message: "I love your service! ❤️", 
+        status: "Online", 
+        unread: 0, 
+        last_seen: "5 min ago",
+        email: "emma.wilson@example.com",
+        phone: "+1 234 567 8905",
+        location: "Berlin, Germany",
+        join_date: "2023-05-22",
+        priority: "low"
+      },
+      { 
+        id: 7, 
+        room: "room7", 
+        name: "James Brown", 
+        initials: "JB", 
+        last_message: "When will my issue be resolved?", 
+        status: "Online", 
+        unread: 5, 
+        last_seen: "Just now",
+        email: "james.brown@example.com",
+        phone: "+1 234 567 8906",
+        location: "Paris, France",
+        join_date: "2023-02-14",
+        priority: "high"
+      },
+      { 
+        id: 8, 
+        room: "room8", 
+        name: "Lisa Taylor", 
+        initials: "LT", 
+        last_message: "Can we schedule a call?", 
+        status: "Offline", 
+        unread: 0, 
+        last_seen: "2 days ago",
+        email: "lisa.taylor@example.com",
+        phone: "+1 234 567 8907",
+        location: "Tokyo, Japan",
+        join_date: "2023-03-30",
+        priority: "medium"
+      }
+    ];
+
+    // Common emojis
+    const emojis = ["😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣", "😊", "😇", "🙂", "🙃", "😉", "😌", "😍", "🥰", "😘", "😗", "😙", "😚", "😋", "😛", "😝", "😜", "🤪", "🤨", "🧐", "🤓", "😎", "🤩", "🥳", "😏", "😒", "😞", "😔", "😟", "😕", "🙁", "☹️", "😣", "😖", "😫", "😩", "🥺", "😢", "😭", "😤", "😠", "😡", "🤬", "🤯", "😳", "🥵", "🥶", "😱", "😨", "😰", "😥", "😓", "🤗", "🤔", "🤭", "🤫", "🤥", "😶", "😐", "😑", "😬", "🙄", "😯", "😦", "😧", "😮", "😲", "🥱", "😴", "🤤", "😪", "😵", "🤐", "🥴", "🤢", "🤮", "🤧", "😷", "🤒", "🤕", "🤑", "🤠", "😈", "👿", "👹", "👺", "🤡", "💩", "👻", "💀", "☠️", "👽", "👾", "🤖", "🎃", "😺", "😸", "😹", "😻", "😼", "😽", "🙀", "😿", "😾"];
+
+    // DOM Elements
+    const contactList = document.getElementById("contact-list");
+    const chatMessages = document.getElementById("chat-messages");
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.getElementById("chat-message-input");
+    const fileBtn = document.getElementById("file-btn");
+    const fileInput = document.getElementById("file-input");
+    const imageBtn = document.getElementById("image-btn");
+    const imageInput = document.getElementById("image-input");
+    const emojiBtn = document.getElementById("emoji-btn");
+    const emojiPicker = document.getElementById("emoji-picker");
+    const emojiGrid = document.getElementById("emoji-grid");
+    const contactSearch = document.getElementById("contact-search");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const typingIndicator = document.getElementById("typing-indicator");
+    const typingText = document.getElementById("typing-text");
+    const contextMenu = document.getElementById("context-menu");
+    const chatStats = document.getElementById("chat-stats");
+    const callBtn = document.getElementById("call-btn");
+    const videoBtn = document.getElementById("video-btn");
+    const infoBtn = document.getElementById("info-btn");
+    const menuBtn = document.getElementById("menu-btn");
+    const contactsToggle = document.getElementById("contacts-toggle");
+    const chatContacts = document.getElementById("chat-contacts");
+    const contactDetails = document.getElementById("contact-details");
+    const broadcastBtn = document.getElementById("broadcast-btn");
+    const cannedBtn = document.getElementById("canned-btn");
+    const exportBtn = document.getElementById("export-btn");
+    const settingsBtn = document.getElementById("settings-btn");
+
+    // Mobile toggle for contacts
+    contactsToggle.addEventListener("click", function() {
+      chatContacts.classList.toggle("active");
+    });
+
+    // Close contacts when clicking on chat area on mobile
+    chatMessages.addEventListener("click", function() {
+      if (window.innerWidth <= 992) {
+        chatContacts.classList.remove("active");
+      }
+    });
+
+    // Initialize emoji picker
+    emojis.forEach(emoji => {
+      const emojiElement = document.createElement("div");
+      emojiElement.classList.add("emoji");
+      emojiElement.textContent = emoji;
+      emojiElement.addEventListener("click", () => {
+        chatInput.value += emoji;
+        chatInput.focus();
+      });
+      emojiGrid.appendChild(emojiElement);
+    });
+
+    // Load contacts
+    function loadContacts(filter = "all") {
+      contactList.innerHTML = "";
+      
+      let filteredContacts = contacts;
+      
+      if (filter === "unread") {
+        filteredContacts = contacts.filter(contact => contact.unread > 0);
+      } else if (filter === "online") {
+        filteredContacts = contacts.filter(contact => contact.status === "Online");
+      } else if (filter === "archived") {
+        // For demo, we'll just show a message
+        contactList.innerHTML = '<div class="empty-state"><i class="fas fa-archive"></i><p>No archived conversations</p></div>';
+        return;
+      } else if (filter === "priority") {
+        filteredContacts = contacts.filter(contact => contact.priority === "high");
+      }
+      
+      if (filteredContacts.length === 0) {
+        contactList.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>No conversations found</p></div>';
+        return;
+      }
+      
+      filteredContacts.forEach(contact => {
+        const li = document.createElement("li");
+        li.classList.add("contact-item");
+        if (selectedContact && selectedContact.id === contact.id) {
+          li.classList.add("active");
+        }
+        
+        // Add priority badge
+        const priorityBadge = contact.priority === "high" ? '<span class="contact-badge" style="background: var(--danger);">!</span>' : '';
+        
+        li.innerHTML = `
+          <div class="contact-avatar">
+            <span>${contact.initials}</span>
+            <div class="contact-status status-${contact.status.toLowerCase()}"></div>
+          </div>
+          <div class="contact-info">
+            <div class="contact-top">
+              <h4 class="contact-name">${contact.name} ${priorityBadge}</h4>
+              <span class="contact-time">${contact.last_seen}</span>
+            </div>
+            <p class="contact-lastmsg">
+              ${contact.last_message}
+              ${contact.unread > 0 ? `<span class="contact-badge">${contact.unread}</span>` : ''}
+            </p>
+          </div>
+        `;
+        li.addEventListener("click", () => {
+          openRoom(contact);
+          // Close contacts on mobile after selection
+          if (window.innerWidth <= 992) {
+            chatContacts.classList.remove("active");
+          }
+        });
+        contactList.appendChild(li);
+      });
+    }
+
+    // Open chat room
+    function openRoom(contact) {
+      selectedRoom = contact.room;
+      selectedContact = contact;
+      
+      // Update UI
+      document.getElementById("chat-name").textContent = contact.name;
+      document.getElementById("chat-avatar").textContent = contact.initials;
+      document.getElementById("chat-status").innerHTML = `<span class="status-dot status-${contact.status.toLowerCase()}"></span>${contact.status} • Last seen ${contact.last_seen}`;
+      
+      // Update contact details
+      document.getElementById("detail-email").textContent = contact.email;
+      document.getElementById("detail-phone").textContent = contact.phone;
+      document.getElementById("detail-location").textContent = contact.location;
+      document.getElementById("detail-joined").textContent = `Joined ${contact.join_date}`;
+      contactDetails.classList.add("active");
+      
+      // Update active contact in list
+      document.querySelectorAll('.contact-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      event.currentTarget.classList.add('active');
+      
+      // Load messages
+      loadMessages(contact.room);
+      
+      // Show chat stats
+      chatStats.style.display = 'flex';
+      updateChatStats();
+      
+      // Reset empty state
+      const emptyState = chatMessages.querySelector('.empty-state');
+      if (emptyState) {
+        emptyState.style.display = 'none';
+      }
+    }
+
+    // Load messages for a room
+    function loadMessages(roomId) {
+      chatMessages.innerHTML = '';
+      messageCount = 0;
+      
+      // Add some sample messages
+      const sampleMessages = [
+        { id: 1, sender: "them", message: "Hello! I need help with my recent order.", timestamp: new Date(Date.now() - 3600000).toISOString(), type: "text", reactions: ["👍", "😊"] },
+        { id: 2, sender: "me", message: "Hi there! I'd be happy to help. What seems to be the issue?", timestamp: new Date(Date.now() - 3500000).toISOString(), type: "text" },
+        { id: 3, sender: "them", message: "I haven't received my order yet, and it's been 5 days.", timestamp: new Date(Date.now() - 3400000).toISOString(), type: "text" },
+        { id: 4, sender: "me", message: "Let me check that for you. Can you please provide your order ID?", timestamp: new Date(Date.now() - 3300000).toISOString(), type: "text" },
+        { id: 5, sender: "them", message: "Sure, it's #ORD-7842", timestamp: new Date(Date.now() - 3200000).toISOString(), type: "text" },
+        { id: 6, sender: "me", message: "Thanks! I see your order is in transit. It should arrive by tomorrow.", timestamp: new Date(Date.now() - 3100000).toISOString(), type: "text" },
+        { id: 7, sender: "them", message: "That's great news! Thank you for your help. 😊", timestamp: new Date(Date.now() - 3000000).toISOString(), type: "text", reactions: ["❤️"] }
+      ];
+      
+      sampleMessages.forEach(msg => {
+        appendMessage(msg.message, msg.sender === "me" ? "Me" : selectedContact.name, msg.timestamp, msg.type, msg.sender === "me" ? "sent" : "received", msg.reactions);
+      });
+    }
+
+    // Send message
+    chatForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const message = chatInput.value.trim();
+      if (!message || !selectedRoom) return;
+
+      appendMessage(message, "Me", new Date().toISOString(), "text", "sent");
+      chatInput.value = "";
+      messageCount++;
+
+      // Show typing indicator
+      showTypingIndicator();
+      
+      // Fake auto-reply after a delay
+      setTimeout(() => {
+        hideTypingIndicator();
+        const replies = [
+          "Thanks for your message!",
+          "I'll look into that for you.",
+          "Can you provide more details?",
+          "I understand your concern.",
+          "Let me check that information for you.",
+          "Is there anything else I can help with?"
+        ];
+        const randomReply = replies[Math.floor(Math.random() * replies.length)];
+        appendMessage(randomReply, selectedContact.name, new Date().toISOString(), "text", "received");
+        updateChatStats();
+      }, 2000);
+    });
+
+    // File upload
+    fileBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", function() {
+      if (!fileInput.files.length || !selectedRoom) return;
+      const fileName = fileInput.files[0].name;
+      const fileSize = (fileInput.files[0].size / 1024).toFixed(2);
+
+      appendMessage(`<div class="message-file"><i class="fas fa-file"></i> ${fileName} (${fileSize} KB)</div>`, "Me", new Date().toISOString(), "file", "sent");
+      messageCount++;
+
+      // Fake reply
+      setTimeout(() => {
+        appendMessage("Thanks for sending the file. I'll review it and get back to you.", selectedContact.name, new Date().toISOString(), "text", "received");
+        updateChatStats();
+      }, 1500);
+    });
+
+    // Image upload
+    imageBtn.addEventListener("click", () => imageInput.click());
+    imageInput.addEventListener("change", function() {
+      if (!imageInput.files.length || !selectedRoom) return;
+      const fileName = imageInput.files[0].name;
+      
+      // Create a preview (in a real app, you would upload and get a URL)
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        appendMessage(`<img src="${e.target.result}" alt="${fileName}" class="message-image">`, "Me", new Date().toISOString(), "image", "sent");
+        messageCount++;
+        
+        // Fake reply
+        setTimeout(() => {
+          appendMessage("Thanks for sharing the image! I can see what you mean now.", selectedContact.name, new Date().toISOString(), "text", "received");
+          updateChatStats();
+        }, 1500);
+      };
+      reader.readAsDataURL(imageInput.files[0]);
+    });
+
+    // Emoji picker toggle
+    emojiBtn.addEventListener("click", function(e) {
+      e.stopPropagation();
+      emojiPicker.classList.toggle("active");
+    });
+
+    // Close emoji picker when clicking outside
+    document.addEventListener("click", function() {
+      emojiPicker.classList.remove("active");
+    });
+
+    // Search contacts
+    contactSearch.addEventListener("input", function() {
+      const searchTerm = this.value.toLowerCase();
+      const filteredContacts = contacts.filter(contact => 
+        contact.name.toLowerCase().includes(searchTerm) || 
+        contact.last_message.toLowerCase().includes(searchTerm) ||
+        contact.email.toLowerCase().includes(searchTerm)
+      );
+      
+      contactList.innerHTML = "";
+      
+      if (filteredContacts.length === 0) {
+        contactList.innerHTML = '<div class="empty-state"><i class="fas fa-search"></i><p>No contacts found</p></div>';
+        return;
+      }
+      
+      filteredContacts.forEach(contact => {
+        const li = document.createElement("li");
+        li.classList.add("contact-item");
+        li.innerHTML = `
+          <div class="contact-avatar">
+            <span>${contact.initials}</span>
+            <div class="contact-status status-${contact.status.toLowerCase()}"></div>
+          </div>
+          <div class="contact-info">
+            <div class="contact-top">
+              <h4 class="contact-name">${contact.name}</h4>
+              <span class="contact-time">${contact.last_seen}</span>
+            </div>
+            <p class="contact-lastmsg">${contact.last_message}</p>
+          </div>
+        `;
+        li.addEventListener("click", () => {
+          openRoom(contact);
+          if (window.innerWidth <= 992) {
+            chatContacts.classList.remove("active");
+          }
+        });
+        contactList.appendChild(li);
+      });
+    });
+
+    // Filter contacts
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", function() {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        this.classList.add("active");
+        loadContacts(this.dataset.filter);
+      });
+    });
+
+    // Typing detection
+    chatInput.addEventListener("input", function() {
+      if (!isTyping && selectedRoom) {
+        isTyping = true;
+        // In a real app, you would send a "user is typing" event to the server
+      }
+      
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => {
+        isTyping = false;
+        // In a real app, you would send a "user stopped typing" event
+      }, 1000);
+    });
+
+    // Show typing indicator
+    function showTypingIndicator() {
+      typingText.textContent = `${selectedContact.name} is typing`;
+      typingIndicator.style.display = "flex";
+    }
+
+    // Hide typing indicator
+    function hideTypingIndicator() {
+      typingIndicator.style.display = "none";
+    }
+
+    // Context menu for messages
+    chatMessages.addEventListener("contextmenu", function(e) {
+      if (e.target.closest(".message-content")) {
+        e.preventDefault();
+        const messageElement = e.target.closest(".message");
+        
+        // Position context menu
+        contextMenu.style.top = `${e.pageY}px`;
+        contextMenu.style.left = `${e.pageX}px`;
+        contextMenu.classList.add("active");
+        
+        // Store reference to the message
+        contextMenu.currentMessage = messageElement;
+      }
+    });
+
+    // Close context menu
+    document.addEventListener("click", function() {
+      contextMenu.classList.remove("active");
+    });
+
+    // Context menu actions
+    document.querySelectorAll(".context-menu-item").forEach(item => {
+      item.addEventListener("click", function() {
+        const action = this.dataset.action;
+        const message = contextMenu.currentMessage;
+        
+        switch(action) {
+          case "reply":
+            alert("Reply functionality would be implemented here");
+            break;
+          case "copy":
+            const messageText = message.querySelector("p").textContent;
+            navigator.clipboard.writeText(messageText);
+            break;
+          case "delete":
+            if (confirm("Are you sure you want to delete this message?")) {
+              message.style.opacity = "0";
+              setTimeout(() => {
+                message.remove();
+                messageCount--;
+                updateChatStats();
+              }, 300);
+            }
+            break;
+          case "forward":
+            alert("Forward functionality would be implemented here");
+            break;
+          case "react":
+            alert("Reaction functionality would be implemented here");
+            break;
+        }
+        
+        contextMenu.classList.remove("active");
+      });
+    });
+
+    // Call buttons
+    callBtn.addEventListener("click", function() {
+      if (!selectedRoom) {
+        alert("Please select a contact to call");
+        return;
+      }
+      alert(`Initiating voice call with ${selectedContact.name}`);
+    });
+
+    videoBtn.addEventListener("click", function() {
+      if (!selectedRoom) {
+        alert("Please select a contact for video call");
+        return;
+      }
+      alert(`Initiating video call with ${selectedContact.name}`);
+    });
+
+    infoBtn.addEventListener("click", function() {
+      if (!selectedRoom) {
+        alert("Please select a contact to view info");
+        return;
+      }
+      contactDetails.classList.toggle("active");
+    });
+
+    // Quick action buttons
+    broadcastBtn.addEventListener("click", function() {
+      alert("Broadcast message functionality would open a dialog");
+    });
+
+    cannedBtn.addEventListener("click", function() {
+      alert("Canned responses panel would open");
+    });
+
+    exportBtn.addEventListener("click", function() {
+      alert("Export chat functionality would be implemented here");
+    });
+
+    settingsBtn.addEventListener("click", function() {
+      alert("Chat settings panel would open");
+    });
+
+    // Update chat statistics
+    function updateChatStats() {
+      document.getElementById("total-messages").textContent = messageCount;
+      document.getElementById("response-time").textContent = "45s";
+      document.getElementById("customer-satisfaction").textContent = "92%";
+      document.getElementById("resolution-rate").textContent = "88%";
+    }
+
+    // Append message to chat
+    function appendMessage(message, sender, timestamp, type = "text", direction = null, reactions = []) {
+      // Determine direction if not provided
+      if (!direction) {
+        direction = sender === "Me" ? "sent" : "received";
+      }
+      
+      const msgDiv = document.createElement("div");
+      msgDiv.classList.add("message", direction);
+      
+      let messageContent = message;
+      if (type === "file") {
+        messageContent = message;
+      } else if (type === "image") {
+        messageContent = message;
+      }
+      
+      const now = new Date();
+      const messageTime = new Date(timestamp);
+      const timeString = messageTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      
+      // Add reactions if any
+      let reactionsHTML = '';
+      if (reactions && reactions.length > 0) {
+        reactionsHTML = `<div class="message-reactions">${reactions.map(r => `<span class="reaction">${r}</span>`).join('')}</div>`;
+      }
+      
+      msgDiv.innerHTML = `
+        <div class="message-content">
+          ${messageContent}
+          <div class="message-time">${timeString}</div>
+          ${direction === "sent" ? '<div class="message-status">✓✓</div>' : ''}
+          ${reactionsHTML}
+        </div>
+      `;
+      
+      chatMessages.appendChild(msgDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // Handle window resize
+    window.addEventListener("resize", function() {
+      if (window.innerWidth > 992) {
+        chatContacts.classList.add("active");
+      } else {
+        chatContacts.classList.remove("active");
+      }
+    });
+
+    // Initialize
+    loadContacts();
+    
+    // Set initial state for contacts sidebar
+    if (window.innerWidth > 992) {
+      chatContacts.classList.add("active");
+    }
+  });
+</script>
+{% endblock %}

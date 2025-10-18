@@ -1,0 +1,2722 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+  :root {
+    --bg: #0f1724;
+    --panel: #0b1220;
+    --muted: #9aa4b2;
+    --accent: #00c2a8;
+    --accent-2: #5b7fff;
+    --glass: rgba(255, 255, 255, 0.04);
+    --text-primary: #e6eef6;
+    --text-secondary: #94a3b8;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+    --border-radius: 12px;
+    --transition: all 0.3s ease;
+    --header-height: 70px;
+    --purple: #8B5CF6;
+    --pink: #EC4899;
+    --cyan: #06B6D4;
+  }
+
+  /* Light Theme */
+  [data-theme="light"] {
+    --bg: #f8fafc;
+    --panel: #ffffff;
+    --muted: #64748b;
+    --text-primary: #1e293b;
+    --text-secondary: #475569;
+    --glass: rgba(0, 0, 0, 0.04);
+  }
+
+  /* Water Theme */
+  [data-theme="water"] {
+    --bg: #0a2e36;
+    --panel: #083038;
+    --accent: #27fbdf;
+    --accent-2: #14ccb6;
+    --text-primary: #e6eef6;
+    --text-secondary: #8fbbbd;
+  }
+
+  /* Military Theme */
+  [data-theme="military"] {
+    --bg: #2d4a2d;
+    --panel: #223622;
+    --accent: #9eb467;
+    --accent-2: #7d8c4a;
+    --text-primary: #e6eef6;
+    --text-secondary: #a8b89a;
+  }
+
+  .settings-container {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    padding: 0 var(--safe-area-padding);
+    box-sizing: border-box;
+  }
+
+  .settings-header {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .settings-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+
+  .settings-header h1 {
+    color: white;
+    margin: 0 0 10px 0;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    position: relative;
+    z-index: 1;
+    word-wrap: break-word;
+  }
+
+  .settings-header p {
+    color: rgba(255, 255, 255, 0.9);
+    margin: 0;
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    max-width: 100%;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    padding: 0 10px;
+    box-sizing: border-box;
+    line-height: 1.5;
+  }
+
+  /* Settings Navigation - ENHANCED RESPONSIVENESS */
+  .settings-nav {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    padding-bottom: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    min-width: auto;
+    width: 100%;
+  }
+
+  .nav-tab {
+    background: var(--glass);
+    border: none;
+    color: var(--text-primary);
+    padding: 12px 16px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .nav-tab i {
+    margin-right: 8px;
+    font-size: 0.9rem;
+    transition: var(--transition);
+  }
+
+  .nav-tab.active {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 194, 168, 0.3);
+  }
+
+  .nav-tab:hover:not(.active) {
+    background: var(--muted);
+    transform: translateY(-2px);
+  }
+
+  .nav-tab .badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--danger);
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Settings Content */
+  .settings-content {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .settings-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+    width: 100%;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--glass);
+  }
+
+  .section-header h2 {
+    color: var(--text-primary);
+    margin: 0;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+  }
+
+  .section-header h2 i {
+    margin-right: 10px;
+    color: var(--accent);
+    font-size: 1.3rem;
+  }
+
+  .section-description {
+    color: var(--text-secondary);
+    margin: -15px 0 20px 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    width: 100%;
+  }
+
+  /* Profile Settings */
+  .profile-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    background: var(--glass);
+    padding: 20px;
+    border-radius: var(--border-radius);
+  }
+
+  .profile-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2.2rem;
+    font-weight: bold;
+    flex-shrink: 0;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .profile-avatar.online::after {
+    content: '';
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    width: 15px;
+    height: 15px;
+    background: var(--success);
+    border-radius: 50%;
+    border: 2px solid var(--panel);
+  }
+
+  .profile-info {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .profile-info h3 {
+    color: var(--text-primary);
+    margin: 0 0 8px 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+
+  .profile-info p {
+    color: var(--text-secondary);
+    margin: 0 0 8px 0;
+    font-size: 0.95rem;
+  }
+
+  .profile-stats {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-value {
+    color: var(--accent);
+    font-weight: bold;
+    font-size: 1.1rem;
+  }
+
+  .stat-label {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+  }
+
+  .avatar-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Form Styles */
+  .settings-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    width: 100%;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+    width: 100%;
+  }
+
+  .form-group.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .form-group label {
+    display: block;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .form-group .input-hint {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    margin-top: 4px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--glass);
+    background: var(--bg);
+    color: var(--text-primary);
+    transition: var(--transition);
+    box-sizing: border-box;
+    font-size: 0.95rem;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 194, 168, 0.2);
+  }
+
+  .input-with-icon {
+    position: relative;
+  }
+
+  .input-with-icon i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+  }
+
+  .input-with-icon input {
+    padding-left: 45px;
+  }
+
+  .form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--glass);
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 12px 24px;
+    border-radius: var(--border-radius);
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 600;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn i {
+    font-size: 0.9rem;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-2);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 194, 168, 0.3);
+  }
+
+  .btn-secondary {
+    background: var(--glass);
+    color: var(--text-primary);
+  }
+
+  .btn-secondary:hover {
+    background: var(--muted);
+    transform: translateY(-2px);
+  }
+
+  .btn-danger {
+    background: var(--danger);
+    color: white;
+  }
+
+  .btn-danger:hover {
+    background: #dc2626;
+    transform: translateY(-2px);
+  }
+
+  .btn-sm {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+  }
+
+  /* Theme Selector */
+  .theme-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+    width: 100%;
+  }
+
+  .theme-option {
+    background: var(--glass);
+    border: 2px solid transparent;
+    border-radius: var(--border-radius);
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .theme-option:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .theme-option.active {
+    border-color: var(--accent);
+    box-shadow: 0 5px 15px rgba(0, 194, 168, 0.2);
+  }
+
+  .theme-option.active::before {
+    content: '✓';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--accent);
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+
+  .theme-preview {
+    width: 100%;
+    height: 90px;
+    border-radius: var(--border-radius);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 1rem;
+    transition: var(--transition);
+  }
+
+  .theme-name {
+    color: var(--text-primary);
+    margin: 0 0 8px 0;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  .theme-desc {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  /* Notification Settings */
+  .notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+  }
+
+  .notification-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+  }
+
+  .notification-item:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .notification-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .notification-name {
+    color: var(--text-primary);
+    margin: 0 0 6px 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .notification-name i {
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+
+  .notification-desc {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.85rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+  }
+
+  /* Toggle Switch */
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--muted);
+    transition: var(--transition);
+    border-radius: 34px;
+  }
+
+  .toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: var(--transition);
+    border-radius: 50%;
+  }
+
+  input:checked + .toggle-slider {
+    background-color: var(--accent);
+  }
+
+  input:checked + .toggle-slider:before {
+    transform: translateX(26px);
+  }
+
+  /* Business Hours */
+  .hours-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    width: 100%;
+  }
+
+  .day-schedule {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 15px;
+    box-sizing: border-box;
+    transition: var(--transition);
+    border: 1px solid transparent;
+  }
+
+  .day-schedule:hover {
+    border-color: var(--accent);
+  }
+
+  .day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .day-name {
+    color: var(--text-primary);
+    margin: 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .day-times {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .time-range {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .time-input {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--glass);
+    background: var(--bg);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  /* Team Management */
+  .team-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    width: 100%;
+  }
+
+  .team-member {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    transition: var(--transition);
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    position: relative;
+  }
+
+  .team-member:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    border-color: var(--accent);
+  }
+
+  .member-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+
+  .member-avatar {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+  }
+
+  .member-avatar.online::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 12px;
+    height: 12px;
+    background: var(--success);
+    border-radius: 50%;
+    border: 2px solid var(--glass);
+  }
+
+  .member-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .member-info h3 {
+    color: var(--text-primary);
+    margin: 0 0 6px 0;
+    font-size: 1.1rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+  }
+
+  .member-info p {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.85rem;
+  }
+
+  .member-role {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(0, 194, 168, 0.2);
+    color: var(--accent);
+    font-size: 0.75rem;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  .member-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 10px 0;
+  }
+
+  .skill-tag {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary);
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+  }
+
+  .member-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+  }
+
+  /* Service Settings */
+  .service-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    width: 100%;
+  }
+
+  .service-item {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    transition: var(--transition);
+    cursor: pointer;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    position: relative;
+  }
+
+  .service-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    border-color: var(--accent);
+  }
+
+  .service-icon {
+    font-size: 2.2rem;
+    color: var(--accent);
+    margin-bottom: 15px;
+    text-align: center;
+  }
+
+  .service-name {
+    color: var(--text-primary);
+    margin: 0 0 10px 0;
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+
+  .service-desc {
+    color: var(--text-secondary);
+    margin: 0 0 15px 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .service-price {
+    color: var(--accent);
+    font-weight: bold;
+    margin-top: 10px;
+    display: block;
+    font-size: 1rem;
+  }
+
+  .service-duration {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    margin-top: 5px;
+  }
+
+  .service-popular {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: var(--warning);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  /* Billing Section */
+  .billing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    width: 100%;
+  }
+
+  .billing-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid transparent;
+    transition: var(--transition);
+  }
+
+  .billing-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+  }
+
+  .billing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .billing-title {
+    color: var(--text-primary);
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .billing-amount {
+    color: var(--accent);
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+
+  .billing-details {
+    color: var(--text-secondary);
+    margin: 0 0 20px 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .billing-features {
+    margin: 15px 0;
+  }
+
+  .billing-feature {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+
+  .billing-feature i {
+    color: var(--success);
+    font-size: 0.8rem;
+  }
+
+  .billing-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  /* Security Section */
+  .security-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    width: 100%;
+  }
+
+  .security-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    transition: var(--transition);
+    box-sizing: border-box;
+    border: 1px solid transparent;
+  }
+
+  .security-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    border-color: var(--accent);
+  }
+
+  .security-icon {
+    font-size: 2.5rem;
+    color: var(--accent);
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .security-title {
+    color: var(--text-primary);
+    margin: 0 0 12px 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .security-desc {
+    color: var(--text-secondary);
+    margin: 0 0 20px 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .security-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  .status-active {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4CAF50;
+  }
+
+  .status-inactive {
+    background: rgba(244, 67, 54, 0.2);
+    color: #F44336;
+  }
+
+  .status-warning {
+    background: rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
+  }
+
+  /* Integration Section */
+  .integration-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    width: 100%;
+  }
+
+  .integration-item {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    transition: var(--transition);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid transparent;
+  }
+
+  .integration-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    border-color: var(--accent);
+  }
+
+  .integration-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 15px;
+  }
+
+  .integration-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .integration-name {
+    color: var(--text-primary);
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .integration-desc {
+    color: var(--text-secondary);
+    margin: 0 0 20px 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    flex-grow: 1;
+  }
+
+  .integration-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+  }
+
+  /* Success Popup */
+  .popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+  }
+
+  .popup-overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .popup {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 40px;
+    max-width: 450px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    transform: translateY(20px);
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .popup-overlay.active .popup {
+    transform: translateY(0);
+  }
+
+  .popup-icon {
+    font-size: 4rem;
+    color: var(--success);
+    margin-bottom: 20px;
+  }
+
+  .popup h3 {
+    color: var(--text-primary);
+    margin: 0 0 15px 0;
+    font-size: 1.8rem;
+    font-weight: 600;
+  }
+
+  .popup p {
+    color: var(--text-secondary);
+    margin: 0 0 25px 0;
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+
+  .popup-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  /* Stats Overview */
+  .stats-overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .stat-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    text-align: center;
+    transition: var(--transition);
+    border: 1px solid transparent;
+  }
+
+  .stat-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+  }
+
+  .stat-icon {
+    font-size: 2rem;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .stat-number {
+    color: var(--text-primary);
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin: 0 0 5px 0;
+  }
+
+  .stat-label {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  /* Advanced Responsive Design */
+  @media (max-width: 1600px) {
+    .settings-form {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+    
+    .theme-options {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+  }
+
+  @media (max-width: 1400px) {
+    .nav-tabs {
+      gap: 6px;
+    }
+
+    .nav-tab {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .settings-form {
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+
+    .theme-options {
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    }
+
+    .nav-tab {
+      flex: 1 1 calc(25% - 12px);
+      min-width: 140px;
+    }
+    
+    .team-list,
+    .service-list {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+  }
+
+  @media (max-width: 992px) {
+    .settings-form {
+      grid-template-columns: 1fr;
+    }
+
+    .theme-options {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .nav-tabs {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+
+    .nav-tab {
+      flex: 1 1 calc(33.333% - 12px);
+      min-width: 120px;
+    }
+
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .section-header h2 {
+      font-size: 1.4rem;
+    }
+    
+    .stats-overview {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .billing-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    :root {
+      --safe-area-padding: 15px;
+    }
+
+    .settings-header {
+      padding: 20px 15px;
+    }
+
+    .settings-header h1 {
+      font-size: 1.8rem;
+    }
+
+    .settings-section {
+      padding: 20px;
+    }
+
+    .profile-card {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .avatar-actions {
+      justify-content: center;
+      width: 100%;
+    }
+
+    .theme-options {
+      grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+      flex-direction: column;
+    }
+
+    .btn {
+      width: 100%;
+    }
+
+    .hours-container {
+      grid-template-columns: 1fr;
+    }
+
+    .team-list,
+    .service-list {
+      grid-template-columns: 1fr;
+    }
+
+    .billing-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .billing-actions {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .billing-actions .btn {
+      width: 100%;
+    }
+
+    .security-grid,
+    .integration-list {
+      grid-template-columns: 1fr;
+    }
+
+    .nav-tab {
+      flex: 1 1 calc(50% - 8px);
+      min-width: 100px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+
+    .nav-tab i {
+      margin-right: 5px;
+      font-size: 0.8rem;
+    }
+    
+    .stats-overview {
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+    
+    .profile-stats {
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 576px) {
+    :root {
+      --safe-area-padding: 10px;
+    }
+
+    .settings-header h1 {
+      font-size: 1.6rem;
+    }
+    
+    .settings-header p {
+      font-size: 0.9rem;
+    }
+
+    .settings-section {
+      padding: 15px;
+    }
+
+    .nav-tab {
+      flex: 1 1 100%;
+      min-width: 80px;
+      padding: 8px 10px;
+      font-size: 0.75rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.3rem;
+    }
+
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      font-size: 2rem;
+    }
+
+    .member-actions {
+      flex-direction: column;
+    }
+
+    .member-actions .btn {
+      width: 100%;
+    }
+    
+    .integration-status {
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    
+    .popup {
+      padding: 25px;
+    }
+    
+    .popup-icon {
+      font-size: 3rem;
+    }
+    
+    .popup h3 {
+      font-size: 1.5rem;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .settings-header {
+      padding: 15px 10px;
+    }
+    
+    .settings-header h1 {
+      font-size: 1.4rem;
+    }
+    
+    .section-header h2 {
+      font-size: 1.2rem;
+    }
+    
+    .profile-stats {
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .settings-section {
+    animation: fadeIn 0.4s ease;
+  }
+
+  .settings-header {
+    animation: fadeIn 0.3s ease;
+  }
+
+  /* Loading States */
+  .loading {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    animation: loading 1.5s infinite;
+  }
+
+  @keyframes loading {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'home' %}">Home</a> / Settings
+{% endblock %}
+
+{% block content %}
+<div class="dash">
+  <div class="settings-container">
+    <div class="settings-header">
+      <h1><i class="fas fa-cog"></i> Business Settings</h1>
+      <p>Manage your plumbing business configuration, team, services, and preferences in one place</p>
+    </div>
+
+    <!-- Settings Navigation - ENHANCED FOR RESPONSIVENESS -->
+    <div class="settings-nav">
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-tab="profile"><i class="fas fa-user"></i> Profile</button>
+        <button class="nav-tab" data-tab="appearance"><i class="fas fa-paint-brush"></i> Appearance</button>
+        <button class="nav-tab" data-tab="notifications"><i class="fas fa-bell"></i> Notifications <span class="badge">3</span></button>
+        <button class="nav-tab" data-tab="business-hours"><i class="fas fa-clock"></i> Business Hours</button>
+        <button class="nav-tab" data-tab="team"><i class="fas fa-users"></i> Team</button>
+        <button class="nav-tab" data-tab="services"><i class="fas fa-tools"></i> Services</button>
+        <button class="nav-tab" data-tab="billing"><i class="fas fa-credit-card"></i> Billing</button>
+        <button class="nav-tab" data-tab="security"><i class="fas fa-shield-alt"></i> Security</button>
+        <button class="nav-tab" data-tab="integrations"><i class="fas fa-plug"></i> Integrations</button>
+      </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="stats-overview">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-number">4</div>
+        <div class="stat-label">Team Members</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-tools"></i></div>
+        <div class="stat-number">12</div>
+        <div class="stat-label">Services</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+        <div class="stat-number">47</div>
+        <div class="stat-label">Jobs This Month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-star"></i></div>
+        <div class="stat-number">4.8</div>
+        <div class="stat-label">Customer Rating</div>
+      </div>
+    </div>
+
+    <!-- Settings Content -->
+    <div class="settings-content">
+      <!-- Profile Settings -->
+      <div class="settings-section" id="profile-section">
+        <div class="section-header">
+          <h2><i class="fas fa-user"></i> Profile Settings</h2>
+          <button class="btn btn-primary"><i class="fas fa-download"></i> Export Profile</button>
+        </div>
+        <div class="section-description">
+          Manage your business profile information, contact details, and company branding
+        </div>
+
+        <div class="profile-card">
+          <div class="profile-avatar online">PP</div>
+          <div class="profile-info">
+            <h3>Plumbing Pros</h3>
+            <p>Professional Plumbing Services since 2010</p>
+            <div class="profile-stats">
+              <div class="stat">
+                <div class="stat-value">4.8/5</div>
+                <div class="stat-label">Rating</div>
+              </div>
+              <div class="stat">
+                <div class="stat-value">1.2K</div>
+                <div class="stat-label">Jobs Done</div>
+              </div>
+              <div class="stat">
+                <div class="stat-value">98%</div>
+                <div class="stat-label">Satisfaction</div>
+              </div>
+            </div>
+          </div>
+          <div class="avatar-actions">
+            <button class="btn btn-secondary"><i class="fas fa-camera"></i> Change</button>
+            <button class="btn btn-secondary"><i class="fas fa-sync"></i> Update</button>
+            <button class="btn btn-danger"><i class="fas fa-trash"></i> Remove</button>
+          </div>
+        </div>
+
+        <form class="settings-form" id="profile-form">
+          <div class="form-group">
+            <label for="businessName">Business Name</label>
+            <div class="input-with-icon">
+              <i class="fas fa-building"></i>
+              <input type="text" id="businessName" value="Plumbing Pros">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="businessEmail">Business Email</label>
+            <div class="input-with-icon">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="businessEmail" value="contact@plumbingpros.com">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="businessPhone">Business Phone</label>
+            <div class="input-with-icon">
+              <i class="fas fa-phone"></i>
+              <input type="tel" id="businessPhone" value="(555) 123-4567">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="businessAddress">Business Address</label>
+            <textarea id="businessAddress" rows="3">123 Main Street, Plumbing City, PC 12345</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="businessWebsite">Website</label>
+            <div class="input-with-icon">
+              <i class="fas fa-globe"></i>
+              <input type="url" id="businessWebsite" value="https://www.plumbingpros.com">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="businessLicense">License Number</label>
+            <input type="text" id="businessLicense" value="PLB-123456">
+            <div class="input-hint">Your state plumbing license number</div>
+          </div>
+
+          <div class="form-group">
+            <label for="businessDescription">Business Description</label>
+            <textarea id="businessDescription" rows="4">Professional plumbing services with over 10 years of experience. We specialize in residential and commercial plumbing, emergency repairs, and installation services. Licensed, insured, and committed to customer satisfaction.</textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="serviceAreas">Service Areas</label>
+            <input type="text" id="serviceAreas" value="Plumbing City, Metro Area, County Region">
+            <div class="input-hint">List the areas where you provide services, separated by commas</div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="profile-cancel">Cancel Changes</button>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Appearance Settings -->
+      <div class="settings-section" id="appearance-section" style="display: none;">
+        <div class="section-header">
+          <h2><i class="fas fa-paint-brush"></i> Appearance Settings</h2>
+        </div>
+        <div class="section-description">
+          Customize the look and feel of your dashboard with different themes and display preferences
+        </div>
+
+        <div class="form-group">
+          <label for="themeSelect">Theme Preference</label>
+          <select id="themeSelect">
+            <option value="auto">Auto (System Default)</option>
+            <option value="light">Light Theme</option>
+            <option value="dark" selected>Dark Theme</option>
+            <option value="water">Water Theme</option>
+            <option value="military">Military Theme</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="densitySelect">Display Density</label>
+          <select id="densitySelect">
+            <option value="comfortable">Comfortable</option>
+            <option value="compact" selected>Compact</option>
+            <option value="spacious">Spacious</option>
+          </select>
+        </div>
+
+        <h3>Theme Preview</h3>
+        <div class="theme-options">
+          <div class="theme-option active" data-theme="dark">
+            <div class="theme-preview" style="background: linear-gradient(135deg, #0f1724, #0b1220);">
+              Dark Theme
+            </div>
+            <div class="theme-name">Dark Theme</div>
+            <div class="theme-desc">Default dark appearance with blue accents</div>
+          </div>
+
+          <div class="theme-option" data-theme="light">
+            <div class="theme-preview" style="background: linear-gradient(135deg, #f8fafc, #ffffff); color: #1e293b;">
+              Light Theme
+            </div>
+            <div class="theme-name">Light Theme</div>
+            <div class="theme-desc">Clean light mode with modern design</div>
+          </div>
+
+          <div class="theme-option" data-theme="water">
+            <div class="theme-preview" style="background: linear-gradient(135deg, #0a2e36, #083038);">
+              Water Theme
+            </div>
+            <div class="theme-name">Water Theme</div>
+            <div class="theme-desc">Blue-green water inspired design</div>
+          </div>
+
+          <div class="theme-option" data-theme="military">
+            <div class="theme-preview" style="background: linear-gradient(135deg, #2d4a2d, #223622);">
+              Military Theme
+            </div>
+            <div class="theme-name">Military Theme</div>
+            <div class="theme-desc">Green military inspired appearance</div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="appearance-cancel">Reset to Default</button>
+          <button type="button" class="btn btn-primary" id="appearance-save"><i class="fas fa-palette"></i> Save Preferences</button>
+        </div>
+      </div>
+
+      <!-- Notification Settings -->
+      <div class="settings-section" id="notifications-section" style="display: none;">
+        <div class="section-header">
+          <h2><i class="fas fa-bell"></i> Notification Settings</h2>
+          <button class="btn btn-secondary"><i class="fas fa-bell-slash"></i> Mute All</button>
+        </div>
+        <div class="section-description">
+          Configure how and when you receive notifications about your business activities
+        </div>
+
+        <div class="notification-list">
+          <div class="notification-item">
+            <div class="notification-info">
+              <div class="notification-name"><i class="fas fa-wrench"></i> New Job Requests</div>
+              <div class="notification-desc">Get notified when a new job is requested by customers</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="notification-item">
+            <div class="notification-info">
+              <div class="notification-name"><i class="fas fa-calendar-alt"></i> Schedule Changes</div>
+              <div class="notification-desc">Get notified about schedule updates and appointment changes</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="notification-item">
+            <div class="notification-info">
+              <div class="notification-name"><i class="fas fa-credit-card"></i> Payment Notifications</div>
+              <div class="notification-desc">Get notified about payments, invoices, and billing updates</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="notification-item">
+            <div class="notification-info">
+              <div class="notification-name"><i class="fas fa-box"></i> Low Stock Alerts</div>
+              <div class="notification-desc">Get notified when inventory is running low on essential items</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="notification-item">
+            <div class="notification-info">
+              <div class="notification-name"><i class="fas fa-comments"></i> Team Messages</div>
+              <div class="notification-desc">Get notified for team communications and important updates</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="notification-item">
+            <div class="notification-info">
+              <div class="notification-name"><i class="fas fa-bullhorn"></i> Marketing Updates</div>
+              <div class="notification-desc">Get notified about marketing campaigns and performance</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="notification-item">
+            <div class="notification-info">
+              <div class="notification-name"><i class="fas fa-star"></i> Customer Reviews</div>
+              <div class="notification-desc">Get notified when customers leave reviews and ratings</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="notification-item">
+            <div class="notification-info">
+              <div class="notification-name"><i class="fas fa-exclamation-triangle"></i> Emergency Alerts</div>
+              <div class="notification-desc">Critical alerts for system issues and urgent matters</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="notifications-cancel">Discard Changes</button>
+          <button type="button" class="btn btn-primary" id="notifications-save"><i class="fas fa-bell"></i> Save Preferences</button>
+        </div>
+      </div>
+
+      <!-- Business Hours -->
+      <div class="settings-section" id="business-hours-section" style="display: none;">
+        <div class="section-header">
+          <h2><i class="fas fa-clock"></i> Business Hours</h2>
+          <button class="btn btn-primary"><i class="fas fa-copy"></i> Copy to All</button>
+        </div>
+        <div class="section-description">
+          Set your regular business hours and availability for customer appointments
+        </div>
+
+        <div class="hours-container">
+          <div class="day-schedule">
+            <div class="day-header">
+              <div class="day-name">Monday</div>
+              <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="day-times">
+              <div class="time-range">
+                <input type="time" class="time-input" value="08:00">
+                <span>to</span>
+                <input type="time" class="time-input" value="17:00">
+              </div>
+            </div>
+          </div>
+
+          <div class="day-schedule">
+            <div class="day-header">
+              <div class="day-name">Tuesday</div>
+              <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="day-times">
+              <div class="time-range">
+                <input type="time" class="time-input" value="08:00">
+                <span>to</span>
+                <input type="time" class="time-input" value="17:00">
+              </div>
+            </div>
+          </div>
+
+          <div class="day-schedule">
+            <div class="day-header">
+              <div class="day-name">Wednesday</div>
+              <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="day-times">
+              <div class="time-range">
+                <input type="time" class="time-input" value="08:00">
+                <span>to</span>
+                <input type="time" class="time-input" value="17:00">
+              </div>
+            </div>
+          </div>
+
+          <div class="day-schedule">
+            <div class="day-header">
+              <div class="day-name">Thursday</div>
+              <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="day-times">
+              <div class="time-range">
+                <input type="time" class="time-input" value="08:00">
+                <span>to</span>
+                <input type="time" class="time-input" value="17:00">
+              </div>
+            </div>
+          </div>
+
+          <div class="day-schedule">
+            <div class="day-header">
+              <div class="day-name">Friday</div>
+              <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="day-times">
+              <div class="time-range">
+                <input type="time" class="time-input" value="08:00">
+                <span>to</span>
+                <input type="time" class="time-input" value="17:00">
+              </div>
+            </div>
+          </div>
+
+          <div class="day-schedule">
+            <div class="day-header">
+              <div class="day-name">Saturday</div>
+              <label class="toggle-switch">
+                <input type="checkbox">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="day-times">
+              <div class="time-range">
+                <input type="time" class="time-input" value="09:00" disabled>
+                <span>to</span>
+                <input type="time" class="time-input" value="14:00" disabled>
+              </div>
+            </div>
+          </div>
+
+          <div class="day-schedule">
+            <div class="day-header">
+              <div class="day-name">Sunday</div>
+              <label class="toggle-switch">
+                <input type="checkbox">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="day-times">
+              <div class="time-range">
+                <input type="time" class="time-input" value="09:00" disabled>
+                <span>to</span>
+                <input type="time" class="time-input" value="12:00" disabled>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="emergencyHours">Emergency Service Hours Notice</label>
+          <textarea id="emergencyHours" rows="3" placeholder="We offer 24/7 emergency services for urgent plumbing issues. Call (555) 123-EMER for immediate assistance."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="hours-cancel">Reset Hours</button>
+          <button type="button" class="btn btn-primary" id="hours-save"><i class="fas fa-save"></i> Save Hours</button>
+        </div>
+      </div>
+
+      <!-- Team Management -->
+      <div class="settings-section" id="team-section" style="display: none;">
+        <div class="section-header">
+          <h2><i class="fas fa-users"></i> Team Management</h2>
+          <button class="btn btn-primary"><i class="fas fa-plus"></i> Add Member</button>
+        </div>
+        <div class="section-description">
+          Manage your team members, their roles, permissions, and access levels
+        </div>
+
+        <div class="team-list">
+          <div class="team-member">
+            <div class="member-header">
+              <div class="member-avatar online">MJ</div>
+              <div class="member-info">
+                <h3>Mike Johnson</h3>
+                <p>Master Plumber & Business Owner</p>
+                <span class="member-role">Admin</span>
+              </div>
+            </div>
+            <div class="member-skills">
+              <span class="skill-tag">Installation</span>
+              <span class="skill-tag">Repairs</span>
+              <span class="skill-tag">Consultation</span>
+            </div>
+            <div class="member-actions">
+              <button class="btn btn-secondary btn-sm"><i class="fas fa-edit"></i> Edit</button>
+              <button class="btn btn-secondary btn-sm"><i class="fas fa-key"></i> Permissions</button>
+              <button class="btn btn-secondary btn-sm"><i class="fas fa-envelope"></i> Message</button>
+            </div>
+          </div>
+
+          <div class="team-member">
+            <div class="member-header">
+              <div class="member-avatar online">SP</div>
+              <div class="member-info">
+                <h3>Sarah Peterson</h3>
+                <p>Senior Plumbing Technician</p>
+                <span class="member-role">Technician</span>
+              </div>
+            </div>
+            <div class="member-skills">
+              <span class="skill-tag">Leak Repair</span>
+              <span class="skill-tag">Water Heaters</span>
+              <span class="skill-tag">Drain Cleaning</span>
+            </div>
+            <div class="member-actions">
+              <button class="btn btn-secondary btn-sm"><i class="fas fa-edit"></i> Edit</button>
+              <button class="btn btn-secondary btn-sm"><i class="fas fa-key"></i> Permissions</button>
+              <button class="btn btn-secondary btn-sm"><i class="fas fa-envelope"></i> Message</button>
+            </div>
+          </div>
+
+          <div class="team-member">
+            <div class="member-header">
+              <div class="member-avatar">DW</div>
+              <div class="member-info">
+                <h3>David Wilson</h3>
+                <p>Apprentice Plumber</p>
+                <span class="member-role">Technician</span>
+              </div>
+            </div>
+            <div class="member-skills">
+              <span class="skill-tag">Assistance</span>
+              <span class="skill-tag">Maintenance</span>
+              <span class="skill-tag">Tools</span>
+            </div>
+            <div class="member-actions">
+              <button class="btn btn-secondary btn-sm"><i class="fas fa-edit"></i> Edit</button>
+              <button class="btn btn-secondary btn-sm"><i class="fas fa-key"></i> Permissions</button>
+              <button class="btn btn-secondary btn-sm"><i class="fas fa-envelope"></i> Message</button>
+            </div>
+          </div>
+
+          <div class="team-member">
+            <div class="member-header">
+              <div class="member-avatar online">ER</div>
+              <div class="member-info">
+                <h3>Emily Rodriguez</h3>
+                <p>Customer Service & Scheduling</p>
+                <span class="member-role">Support</span>
+              </div>
+            </div>
+            <div class="member-skills">
+              <span class="skill-tag">Scheduling</span>
+              <span class="skill-tag">Customer Service</span>
+              <span class="skill-tag">Billing</span>
+            </div>
+            <div class="member-actions">
+              <button class="btn btn-secondary btn-sm"><i class="fas fa-edit"></i> Edit</button>
+              <button class="btn btn-secondary btn-sm"><i class="fas fa-key"></i> Permissions</button>
+              <button class="btn btn-secondary btn-sm"><i class="fas fa-envelope"></i> Message</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="team-cancel">Cancel</button>
+          <button type="button" class="btn btn-primary" id="team-save"><i class="fas fa-save"></i> Save Team Changes</button>
+        </div>
+      </div>
+
+      <!-- Service Settings -->
+      <div class="settings-section" id="services-section" style="display: none;">
+        <div class="section-header">
+          <h2><i class="fas fa-tools"></i> Service Settings</h2>
+          <button class="btn btn-primary"><i class="fas fa-plus"></i> Add Service</button>
+        </div>
+        <div class="section-description">
+          Manage your plumbing services, pricing, and service descriptions
+        </div>
+
+        <div class="service-list">
+          <div class="service-item">
+            <div class="service-popular">Popular</div>
+            <div class="service-icon"><i class="fas fa-faucet"></i></div>
+            <div class="service-name">Leak Repair</div>
+            <div class="service-desc">Professional repair of leaking pipes, faucets, and fixtures with warranty</div>
+            <span class="service-price">$125 - $300</span>
+            <span class="service-duration">1-2 hours</span>
+          </div>
+
+          <div class="service-item">
+            <div class="service-icon"><i class="fas fa-toilet"></i></div>
+            <div class="service-name">Toilet Repair</div>
+            <div class="service-desc">Fix running toilets, clogs, flush mechanisms, and complete installations</div>
+            <span class="service-price">$100 - $250</span>
+            <span class="service-duration">1-3 hours</span>
+          </div>
+
+          <div class="service-item">
+            <div class="service-icon"><i class="fas fa-shower"></i></div>
+            <div class="service-name">Shower Repair</div>
+            <div class="service-desc">Repair shower heads, valves, drains, and pressure issues</div>
+            <span class="service-price">$150 - $350</span>
+            <span class="service-duration">2-4 hours</span>
+          </div>
+
+          <div class="service-item">
+            <div class="service-popular">Popular</div>
+            <div class="service-icon"><i class="fas fa-fire"></i></div>
+            <div class="service-name">Water Heater</div>
+            <div class="service-desc">Installation, repair, maintenance of tank and tankless water heaters</div>
+            <span class="service-price">$200 - $800</span>
+            <span class="service-duration">3-6 hours</span>
+          </div>
+
+          <div class="service-item">
+            <div class="service-icon"><i class="fas fa-tint"></i></div>
+            <div class="service-name">Drain Cleaning</div>
+            <div class="service-desc">Clear clogged sinks, tubs, showers, and main drain lines</div>
+            <span class="service-price">$100 - $400</span>
+            <span class="service-duration">1-2 hours</span>
+          </div>
+
+          <div class="service-item">
+            <div class="service-icon"><i class="fas fa-wrench"></i></div>
+            <div class="service-name">Pipe Installation</div>
+            <div class="service-desc">New pipe installation, replacement, and re-piping services</div>
+            <span class="service-price">$500 - $2,000</span>
+            <span class="service-duration">4-8 hours</span>
+          </div>
+
+          <div class="service-item">
+            <div class="service-icon"><i class="fas fa-home"></i></div>
+            <div class="service-name">Fixture Installation</div>
+            <div class="service-desc">Install sinks, faucets, toilets, and other plumbing fixtures</div>
+            <span class="service-price">$150 - $500</span>
+            <span class="service-duration">2-5 hours</span>
+          </div>
+
+          <div class="service-item">
+            <div class="service-icon"><i class="fas fa-tachometer-alt"></i></div>
+            <div class="service-name">Water Pressure</div>
+            <div class="service-desc">Diagnose and fix water pressure issues throughout your home</div>
+            <span class="service-price">$120 - $300</span>
+            <span class="service-duration">1-3 hours</span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="services-cancel">Cancel</button>
+          <button type="button" class="btn btn-primary" id="services-save"><i class="fas fa-save"></i> Save Service Changes</button>
+        </div>
+      </div>
+
+      <!-- Billing Settings -->
+      <div class="settings-section" id="billing-section" style="display: none;">
+        <div class="section-header">
+          <h2><i class="fas fa-credit-card"></i> Billing Settings</h2>
+          <button class="btn btn-secondary"><i class="fas fa-file-invoice"></i> Invoice History</button>
+        </div>
+        <div class="section-description">
+          Manage your subscription, payment methods, and billing preferences
+        </div>
+
+        <div class="billing-grid">
+          <div class="billing-card">
+            <div class="billing-header">
+              <div class="billing-title">Current Plan</div>
+              <div class="billing-amount">$49/month</div>
+            </div>
+            <p class="billing-details">Professional Plan - Includes all features, 5 team members, unlimited jobs, and premium support</p>
+            <div class="billing-features">
+              <div class="billing-feature"><i class="fas fa-check"></i> Unlimited Job Management</div>
+              <div class="billing-feature"><i class="fas fa-check"></i> 5 Team Members</div>
+              <div class="billing-feature"><i class="fas fa-check"></i> Advanced Scheduling</div>
+              <div class="billing-feature"><i class="fas fa-check"></i> Customer Portal</div>
+              <div class="billing-feature"><i class="fas fa-check"></i> Premium Support</div>
+            </div>
+            <div class="billing-actions">
+              <button class="btn btn-secondary">Change Plan</button>
+              <button class="btn btn-primary">Upgrade</button>
+            </div>
+          </div>
+
+          <div class="billing-card">
+            <div class="billing-header">
+              <div class="billing-title">Next Billing Date</div>
+              <div class="billing-amount">Nov 15, 2023</div>
+            </div>
+            <p class="billing-details">Your subscription will automatically renew on this date. You can cancel anytime before the renewal date.</p>
+            <div class="billing-actions">
+              <button class="btn btn-secondary">Update Payment Method</button>
+              <button class="btn btn-secondary">Billing History</button>
+            </div>
+          </div>
+
+          <div class="billing-card">
+            <div class="billing-header">
+              <div class="billing-title">Payment Method</div>
+              <div class="billing-amount">Primary</div>
+            </div>
+            <p class="billing-details">Visa ending in 4242 - Expires 12/2024</p>
+            <div class="billing-actions">
+              <button class="btn btn-secondary">Edit</button>
+              <button class="btn btn-secondary">Remove</button>
+            </div>
+          </div>
+
+          <div class="billing-card">
+            <div class="billing-header">
+              <div class="billing-title">Billing Address</div>
+            </div>
+            <p class="billing-details">123 Main Street, Plumbing City, PC 12345</p>
+            <div class="billing-actions">
+              <button class="btn btn-secondary">Update Address</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="billing-cancel">Cancel</button>
+          <button type="button" class="btn btn-primary" id="billing-save"><i class="fas fa-save"></i> Save Billing Changes</button>
+        </div>
+      </div>
+
+      <!-- Security Settings -->
+      <div class="settings-section" id="security-section" style="display: none;">
+        <div class="section-header">
+          <h2><i class="fas fa-shield-alt"></i> Security Settings</h2>
+          <button class="btn btn-secondary"><i class="fas fa-history"></i> Security Logs</button>
+        </div>
+        <div class="section-description">
+          Enhance your account security with two-factor authentication and other security measures
+        </div>
+
+        <div class="security-grid">
+          <div class="security-card">
+            <div class="security-icon"><i class="fas fa-lock"></i></div>
+            <h3 class="security-title">Two-Factor Authentication</h3>
+            <p class="security-desc">Add an extra layer of security to your account by enabling two-factor authentication. Requires a code from your phone when signing in.</p>
+            <span class="security-status status-inactive">Inactive</span>
+            <button class="btn btn-primary">Enable 2FA</button>
+          </div>
+
+          <div class="security-card">
+            <div class="security-icon"><i class="fas fa-key"></i></div>
+            <h3 class="security-title">Password Management</h3>
+            <p class="security-desc">Change your password regularly to keep your account secure. Last changed 3 months ago. Recommended to change every 90 days.</p>
+            <span class="security-status status-active">Active</span>
+            <button class="btn btn-secondary">Change Password</button>
+          </div>
+
+          <div class="security-card">
+            <div class="security-icon"><i class="fas fa-desktop"></i></div>
+            <h3 class="security-title">Active Sessions</h3>
+            <p class="security-desc">Manage devices that are currently logged into your account. Review and logout suspicious sessions for security.</p>
+            <span class="security-status status-active">2 Active</span>
+            <button class="btn btn-secondary">View Sessions</button>
+          </div>
+
+          <div class="security-card">
+            <div class="security-icon"><i class="fas fa-user-shield"></i></div>
+            <h3 class="security-title">Admin Permissions</h3>
+            <p class="security-desc">Manage which team members have administrative access to sensitive business data and system settings.</p>
+            <span class="security-status status-active">3 Admins</span>
+            <button class="btn btn-secondary">Manage Permissions</button>
+          </div>
+
+          <div class="security-card">
+            <div class="security-icon"><i class="fas fa-database"></i></div>
+            <h3 class="security-title">Data Backup</h3>
+            <p class="security-desc">Automatically backup your business data daily. Last backup completed 2 hours ago. 30-day retention.</p>
+            <span class="security-status status-active">Enabled</span>
+            <button class="btn btn-secondary">Backup Now</button>
+          </div>
+
+          <div class="security-card">
+            <div class="security-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <h3 class="security-title">Security Alerts</h3>
+            <p class="security-desc">Receive immediate notifications for suspicious activities, failed login attempts, and security events.</p>
+            <span class="security-status status-warning">2 New Alerts</span>
+            <button class="btn btn-secondary">View Alerts</button>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="security-cancel">Cancel</button>
+          <button type="button" class="btn btn-primary" id="security-save"><i class="fas fa-save"></i> Save Security Settings</button>
+        </div>
+      </div>
+
+      <!-- Integration Settings -->
+      <div class="settings-section" id="integrations-section" style="display: none;">
+        <div class="section-header">
+          <h2><i class="fas fa-plug"></i> Integration Settings</h2>
+          <button class="btn btn-primary"><i class="fas fa-plus"></i> Add Integration</button>
+        </div>
+        <div class="section-description">
+          Connect your plumbing business with other tools and services to streamline operations
+        </div>
+
+        <div class="integration-list">
+          <div class="integration-item">
+            <div class="integration-header">
+              <div class="integration-icon"><i class="fab fa-google"></i></div>
+              <h3 class="integration-name">Google Calendar</h3>
+            </div>
+            <p class="integration-desc">Sync your appointments and schedules with Google Calendar for better time management and automatic updates.</p>
+            <div class="integration-status">
+              <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="toggle-slider"></span>
+              </label>
+              <span class="status-active">Connected</span>
+            </div>
+          </div>
+
+          <div class="integration-item">
+            <div class="integration-header">
+              <div class="integration-icon"><i class="fas fa-credit-card"></i></div>
+              <h3 class="integration-name">Stripe Payments</h3>
+            </div>
+            <p class="integration-desc">Accept online payments securely with Stripe integration for your plumbing services and invoices.</p>
+            <div class="integration-status">
+              <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="toggle-slider"></span>
+              </label>
+              <span class="status-active">Connected</span>
+            </div>
+          </div>
+
+          <div class="integration-item">
+            <div class="integration-header">
+              <div class="integration-icon"><i class="fab fa-slack"></i></div>
+              <h3 class="integration-name">Slack Notifications</h3>
+            </div>
+            <p class="integration-desc">Receive instant notifications in your Slack workspace for new jobs, updates, and team communications.</p>
+            <div class="integration-status">
+              <label class="toggle-switch">
+                <input type="checkbox">
+                <span class="toggle-slider"></span>
+              </label>
+              <span class="status-inactive">Not Connected</span>
+            </div>
+          </div>
+
+          <div class="integration-item">
+            <div class="integration-header">
+              <div class="integration-icon"><i class="fas fa-envelope"></i></div>
+              <h3 class="integration-name">Mailchimp</h3>
+            </div>
+            <p class="integration-desc">Connect with Mailchimp to manage customer communications, marketing campaigns, and newsletters.</p>
+            <div class="integration-status">
+              <label class="toggle-switch">
+                <input type="checkbox">
+                <span class="toggle-slider"></span>
+              </label>
+              <span class="status-inactive">Not Connected</span>
+            </div>
+          </div>
+
+          <div class="integration-item">
+            <div class="integration-header">
+              <div class="integration-icon"><i class="fas fa-map-marker-alt"></i></div>
+              <h3 class="integration-name">Google Maps</h3>
+            </div>
+            <p class="integration-desc">Integrate Google Maps for location services, directions, service area mapping, and customer locations.</p>
+            <div class="integration-status">
+              <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="toggle-slider"></span>
+              </label>
+              <span class="status-active">Connected</span>
+            </div>
+          </div>
+
+          <div class="integration-item">
+            <div class="integration-header">
+              <div class="integration-icon"><i class="fas fa-file-invoice"></i></div>
+              <h3 class="integration-name">QuickBooks</h3>
+            </div>
+            <p class="integration-desc">Sync your financial data with QuickBooks for streamlined accounting, bookkeeping, and tax preparation.</p>
+            <div class="integration-status">
+              <label class="toggle-switch">
+                <input type="checkbox">
+                <span class="toggle-slider"></span>
+              </label>
+              <span class="status-inactive">Not Connected</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="integrations-cancel">Cancel</button>
+          <button type="button" class="btn btn-primary" id="integrations-save"><i class="fas fa-save"></i> Save Integration Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Success Popup -->
+<div class="popup-overlay" id="success-popup">
+  <div class="popup">
+    <div class="popup-icon">
+      <i class="fas fa-check-circle"></i>
+    </div>
+    <h3 id="popup-title">Success!</h3>
+    <p id="popup-message">Your changes have been saved successfully.</p>
+    <div class="popup-actions">
+      <button class="btn btn-primary" id="popup-close">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+
+    // =========================
+    // 🔹 Common Utility Functions
+    // =========================
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    // =========================
+    // 🔹 Save Settings (Main function)
+    // =========================
+    async function saveSettings(section, data) {
+      const url = '/settings/update/'; // ✅ must match Django urls.py
+
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+          },
+          body: JSON.stringify({ section, data })
+        });
+
+        const text = await response.text(); // first get text for debugging
+
+        if (!response.ok) {
+          // if status != 200
+          console.error('Server returned error:', response.status, text);
+          alert(`Error: Server responded ${response.status}\n${text}`);
+          return;
+        }
+
+        let result;
+        try {
+          result = JSON.parse(text);
+        } catch (e) {
+          console.error('Invalid JSON:', text);
+          alert('Server returned invalid JSON:\n' + text);
+          return;
+        }
+
+        if (result.success) {
+          showSuccessPopup(
+            `${section.charAt(0).toUpperCase() + section.slice(1)} Updated`,
+            result.message || 'Your changes have been saved successfully.'
+          );
+        } else {
+          alert('Error: ' + (result.error || 'Unknown error'));
+        }
+
+      } catch (err) {
+        console.error('Fetch Error:', err);
+        alert('Something went wrong!\n' + err.message);
+      }
+    }
+
+    // =========================
+    // 🔹 Tab Navigation
+    // =========================
+    const navTabs = document.querySelectorAll('.nav-tab');
+    const settingsSections = document.querySelectorAll('.settings-section');
+
+    navTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const tabId = tab.getAttribute('data-tab');
+        navTabs.forEach(t => t.classList.remove('active'));
+        settingsSections.forEach(s => s.style.display = 'none');
+        tab.classList.add('active');
+        const targetSection = document.getElementById(`${tabId}-section`);
+        if (targetSection) targetSection.style.display = 'block';
+      });
+    });
+
+    // =========================
+    // 🔹 Theme Selection
+    // =========================
+    const themeOptions = document.querySelectorAll('.theme-option');
+    const themeSelect = document.getElementById('themeSelect');
+
+    themeOptions.forEach(option => {
+      option.addEventListener('click', () => {
+        const theme = option.getAttribute('data-theme');
+        themeOptions.forEach(o => o.classList.remove('active'));
+        option.classList.add('active');
+        themeSelect.value = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+      });
+    });
+
+    themeSelect.addEventListener('change', function () {
+      const theme = this.value;
+      document.documentElement.setAttribute('data-theme', theme);
+      themeOptions.forEach(o => o.classList.remove('active'));
+      const activeOption = document.querySelector(`.theme-option[data-theme="${theme}"]`);
+      if (activeOption) activeOption.classList.add('active');
+    });
+
+    // =========================
+    // 🔹 Business Hours Toggle
+    // =========================
+    const dayToggles = document.querySelectorAll('.day-header .toggle-switch input');
+    dayToggles.forEach(toggle => {
+      toggle.addEventListener('change', function () {
+        const timeInputs = this.closest('.day-schedule').querySelectorAll('.time-input');
+        timeInputs.forEach(input => {
+          input.disabled = !this.checked;
+        });
+      });
+    });
+
+    // =========================
+    // 🔹 Popup Elements
+    // =========================
+    const successPopup = document.getElementById('success-popup');
+    const popupTitle = document.getElementById('popup-title');
+    const popupMessage = document.getElementById('popup-message');
+    const popupClose = document.getElementById('popup-close');
+
+    popupClose.addEventListener('click', function () {
+      successPopup.classList.remove('active');
+    });
+
+    successPopup.addEventListener('click', function (e) {
+      if (e.target === successPopup) {
+        successPopup.classList.remove('active');
+      }
+    });
+
+    function showSuccessPopup(title, message) {
+      popupTitle.textContent = title;
+      popupMessage.textContent = message;
+      successPopup.classList.add('active');
+    }
+
+    // =========================
+    // 🔹 Profile Form
+    // =========================
+    const profileForm = document.getElementById('profile-form');
+
+    if (profileForm) {
+      profileForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const profileData = {
+          user_id: 'admin123',
+          name: document.getElementById('businessName').value,
+          email: document.getElementById('businessEmail').value,
+          phone: document.getElementById('businessPhone').value,
+          address: document.getElementById('businessAddress').value,
+          website: document.getElementById('businessWebsite').value,
+          license: document.getElementById('businessLicense').value,
+          description: document.getElementById('businessDescription').value,
+          service_areas: document.getElementById('serviceAreas').value
+        };
+
+        saveSettings('profile', profileData);
+      });
+
+      document.getElementById('profile-cancel').addEventListener('click', function () {
+        profileForm.reset();
+      });
+    }
+
+    // =========================
+    // 🔹 Appearance
+    // =========================
+    const appearanceSave = document.getElementById('appearance-save');
+    if (appearanceSave) {
+      appearanceSave.addEventListener('click', function () {
+        const appearanceData = {
+          theme: themeSelect.value,
+          density: document.getElementById('densitySelect').value
+        };
+        saveSettings('appearance', appearanceData);
+      });
+    }
+
+    const appearanceCancel = document.getElementById('appearance-cancel');
+    if (appearanceCancel) {
+      appearanceCancel.addEventListener('click', function () {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        themeSelect.value = 'dark';
+        document.getElementById('densitySelect').value = 'compact';
+        themeOptions.forEach(o => o.classList.remove('active'));
+        document.querySelector('.theme-option[data-theme="dark"]').classList.add('active');
+      });
+    }
+
+    // =========================
+    // 🔹 Notifications
+    // =========================
+    const notificationsSave = document.getElementById('notifications-save');
+    if (notificationsSave) {
+      notificationsSave.addEventListener('click', function () {
+        const notificationToggles = document.querySelectorAll('#notifications-section .toggle-switch input');
+        const notifications = Array.from(notificationToggles).map((t, i) => ({
+          type: `notification_${i + 1}`,
+          enabled: t.checked
+        }));
+        saveSettings('notifications', { notifications });
+      });
+    }
+
+    const notificationsCancel = document.getElementById('notifications-cancel');
+    if (notificationsCancel) {
+      notificationsCancel.addEventListener('click', function () {
+        const notificationToggles = document.querySelectorAll('#notifications-section .toggle-switch input');
+        notificationToggles.forEach((toggle, index) => {
+          toggle.checked = index < 5;
+        });
+      });
+    }
+
+    // =========================
+    // 🔹 Business Hours
+    // =========================
+    const hoursSave = document.getElementById('hours-save');
+    if (hoursSave) {
+      hoursSave.addEventListener('click', function () {
+        const days = document.querySelectorAll('.day-schedule');
+        const hoursData = Array.from(days).map(day => {
+          const dayName = day.querySelector('.day-header span').textContent;
+          const enabled = day.querySelector('.toggle-switch input').checked;
+          const times = day.querySelectorAll('.time-input');
+          return {
+            day: dayName,
+            enabled,
+            start: times[0].value,
+            end: times[1].value
+          };
+        });
+        saveSettings('business_hours', { hours: hoursData });
+      });
+    }
+
+    const hoursCancel = document.getElementById('hours-cancel');
+    if (hoursCancel) {
+      hoursCancel.addEventListener('click', function () {
+        const dayToggles = document.querySelectorAll('#business-hours-section .day-header .toggle-switch input');
+        const timeInputs = document.querySelectorAll('#business-hours-section .time-input');
+        dayToggles.forEach((toggle, index) => toggle.checked = index < 5);
+        timeInputs.forEach((input, index) => {
+          input.value = index % 2 === 0 ? '08:00' : '17:00';
+          input.disabled = index >= 10;
+        });
+      });
+    }
+
+    // =========================
+    // 🔹 Simple Sections (Team, Services, etc.)
+    // =========================
+    const simpleSections = ['team', 'services', 'billing', 'security', 'integrations'];
+
+    simpleSections.forEach(section => {
+      const saveBtn = document.getElementById(`${section}-save`);
+      const cancelBtn = document.getElementById(`${section}-cancel`);
+
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          saveSettings(section, { updated: true });
+        });
+      }
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', function () {
+          console.log(`${section} changes cancelled`);
+        });
+      }
+    });
+
+    // =========================
+    // 🔹 Scroll Animations
+    // =========================
+    const observerOptions = { root: null, rootMargin: '0px', threshold: 0.1 };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animation = 'fadeIn 0.6s ease forwards';
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    settingsSections.forEach(section => observer.observe(section));
+
+  });
+</script>
+
+{% endblock %}

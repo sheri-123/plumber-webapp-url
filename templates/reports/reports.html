@@ -1,0 +1,1917 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+  :root {
+    --bg: #0f1724;
+    --panel: #0b1220;
+    --muted: #9aa4b2;
+    --accent: #00c2a8;
+    --accent-2: #5b7fff;
+    --glass: rgba(255, 255, 255, 0.04);
+    --text-primary: #e6eef6;
+    --text-secondary: #94a3b8;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+    --border-radius: 12px;
+    --transition: all 0.3s ease;
+    --header-height: 70px;
+    --purple: #8B5CF6;
+    --pink: #EC4899;
+    --cyan: #06B6D4;
+  }
+
+  /* Light Theme */
+  [data-theme="light"] {
+    --bg: #f8fafc;
+    --panel: #ffffff;
+    --muted: #64748b;
+    --text-primary: #1e293b;
+    --text-secondary: #475569;
+    --glass: rgba(0, 0, 0, 0.04);
+  }
+
+  /* Water Theme */
+  [data-theme="water"] {
+    --bg: #0a2e36;
+    --panel: #083038;
+    --accent: #27fbdf;
+    --accent-2: #14ccb6;
+    --text-primary: #e6eef6;
+    --text-secondary: #8fbbbd;
+  }
+
+  /* Military Theme */
+  [data-theme="military"] {
+    --bg: #2d4a2d;
+    --panel: #223622;
+    --accent: #9eb467;
+    --accent-2: #7d8c4a;
+    --text-primary: #e6eef6;
+    --text-secondary: #a8b89a;
+  }
+
+  .reports-container {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    padding: 0 15px;
+  }
+
+  .reports-header {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-radius: var(--border-radius);
+    padding: 30px 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .reports-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+
+  .reports-header h1 {
+    color: white;
+    margin: 0 0 10px 0;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    position: relative;
+    z-index: 1;
+  }
+
+  .reports-header p {
+    color: rgba(255, 255, 255, 0.9);
+    margin: 0;
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    line-height: 1.5;
+  }
+
+  /* Reports Stats Section */
+  .reports-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+
+  .stat-card {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+
+  .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+  }
+
+  .stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--glass);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    color: var(--accent);
+    font-size: 1.5rem;
+  }
+
+  .stat-value {
+    color: var(--text-primary);
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: bold;
+    margin: 0 0 10px 0;
+    line-height: 1;
+  }
+
+  .stat-label {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .stat-trend {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    margin-top: 10px;
+  }
+
+  .trend-up {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--success);
+  }
+
+  .trend-down {
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--danger);
+  }
+
+  /* Charts Section */
+  .charts-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .section-header h2 {
+    color: var(--text-primary);
+    margin: 0;
+    font-size: clamp(1.3rem, 3vw, 1.6rem);
+    display: flex;
+    align-items: center;
+  }
+
+  .section-header h2 i {
+    margin-right: 10px;
+    color: var(--accent);
+  }
+
+  .period-selector {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .period-btn {
+    background: var(--glass);
+    border: 1px solid var(--glass);
+    color: var(--text-primary);
+    padding: 6px 12px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 0.85rem;
+  }
+
+  .period-btn.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .period-btn:hover:not(.active) {
+    background: var(--muted);
+  }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .chart-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 15px;
+    height: 280px;
+    position: relative;
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .chart-title {
+    color: var(--text-primary);
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .chart-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .chart-action-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: var(--transition);
+    padding: 5px;
+    font-size: 0.9rem;
+  }
+
+  .chart-action-btn:hover {
+    color: var(--accent);
+  }
+
+  .chart-container {
+    height: calc(100% - 40px);
+    width: 100%;
+  }
+
+  /* Report Types Section */
+  .report-types {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .types-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+
+  .type-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    text-align: center;
+    transition: var(--transition);
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+
+  .type-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .type-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    color: white;
+    font-size: 1.5rem;
+  }
+
+  .type-name {
+    color: var(--text-primary);
+    margin: 0 0 10px 0;
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+
+  .type-desc {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  /* Recent Reports Section */
+  .recent-reports {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .reports-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .report-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+  }
+
+  .report-item:hover {
+    background: var(--accent);
+  }
+
+  .report-item:hover .report-name,
+  .report-item:hover .report-date,
+  .report-item:hover .report-download {
+    color: white;
+  }
+
+  .report-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.3rem;
+    margin-right: 15px;
+    flex-shrink: 0;
+  }
+
+  .report-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .report-name {
+    color: var(--text-primary);
+    margin: 0 0 5px 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .report-date {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.85rem;
+  }
+
+  .report-download {
+    color: var(--accent);
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: var(--transition);
+    padding: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .report-download:hover {
+    background: rgba(0, 194, 168, 0.1);
+  }
+
+  /* Performance Metrics Section */
+  .performance-metrics {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+
+  .metric-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 18px;
+    text-align: center;
+    transition: var(--transition);
+  }
+
+  .metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .metric-value {
+    color: var(--text-primary);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: bold;
+    margin: 0 0 10px 0;
+    line-height: 1;
+  }
+
+  .metric-label {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .metric-change {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    margin-top: 10px;
+  }
+
+  /* Financial Reports Section */
+  .financial-reports {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .financial-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .financial-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 18px;
+    transition: var(--transition);
+  }
+
+  .financial-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .financial-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .financial-title {
+    color: var(--text-primary);
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .financial-amount {
+    color: var(--accent);
+    font-size: clamp(1.5rem, 3vw, 1.8rem);
+    font-weight: bold;
+    margin: 0 0 10px 0;
+  }
+
+  .financial-details {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.85rem;
+  }
+
+  /* Export Section */
+  .export-section {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .export-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+  }
+
+  .export-option {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 18px;
+    text-align: center;
+    transition: var(--transition);
+    cursor: pointer;
+  }
+
+  .export-option:hover {
+    background: var(--accent);
+    transform: translateY(-5px);
+  }
+
+  .export-option:hover .export-icon,
+  .export-option:hover .export-name {
+    color: white;
+  }
+
+  .export-icon {
+    font-size: 2.2rem;
+    color: var(--accent);
+    margin-bottom: 12px;
+    transition: var(--transition);
+  }
+
+  .export-name {
+    color: var(--text-primary);
+    margin: 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: var(--transition);
+  }
+
+  /* Additional Sections */
+  .technician-performance {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .technician-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .technician-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 18px;
+    transition: var(--transition);
+  }
+
+  .technician-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .technician-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .technician-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin-right: 15px;
+  }
+
+  .technician-info {
+    flex: 1;
+  }
+
+  .technician-name {
+    color: var(--text-primary);
+    margin: 0 0 5px 0;
+    font-weight: 600;
+  }
+
+  .technician-role {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.85rem;
+  }
+
+  .technician-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .technician-stat {
+    text-align: center;
+  }
+
+  .technician-stat-value {
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin: 0 0 5px 0;
+  }
+
+  .technician-stat-label {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.8rem;
+  }
+
+  .inventory-reports {
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .inventory-card {
+    background: var(--glass);
+    border-radius: var(--border-radius);
+    padding: 18px;
+    transition: var(--transition);
+  }
+
+  .inventory-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .inventory-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .inventory-title {
+    color: var(--text-primary);
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .inventory-status {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .status-low {
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--danger);
+  }
+
+  .status-medium {
+    background: rgba(245, 158, 11, 0.2);
+    color: var(--warning);
+  }
+
+  .status-good {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--success);
+  }
+
+  .inventory-details {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.85rem;
+  }
+
+  .chart-card.fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #fff;
+    z-index: 9999;
+    padding: 20px;
+    overflow: auto;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .close-fullscreen {
+    position: absolute;
+    top: 15px;
+    right: 25px;
+    font-size: 32px;
+    background: none;
+    border: none;
+    color: #333;
+    cursor: pointer;
+  }
+
+  .close-fullscreen:hover {
+    color: red;
+  }
+
+  /* Modal styling */
+  .report-modal,
+  .report-view-modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .report-modal-content,
+  .report-view-content {
+    background: #1e293b;
+    color: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 450px;
+    text-align: center;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .report-modal-close,
+  .report-view-close {
+    float: right;
+    font-size: 24px;
+    cursor: pointer;
+    color: #fff;
+  }
+
+  .report-modal-buttons {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+
+  .btn-view,
+  .btn-download {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.3s;
+  }
+
+  .btn-view {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-download {
+    background: var(--success);
+    color: #fff;
+  }
+
+  .btn-view:hover {
+    background: #00c2a8;
+  }
+
+  .btn-download:hover {
+    background: #16a34a;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-15px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Responsive Design */
+  @media (max-width: 1200px) {
+    .reports-container {
+      gap: 25px;
+    }
+  }
+
+  @media (max-width: 992px) {
+    .reports-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .charts-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .period-selector {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .technician-grid,
+    .inventory-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .reports-container {
+      padding: 0 10px;
+      gap: 20px;
+    }
+
+    .reports-header {
+      padding: 25px 15px;
+    }
+
+    .charts-section,
+    .report-types,
+    .recent-reports,
+    .performance-metrics,
+    .financial-reports,
+    .export-section,
+    .technician-performance,
+    .inventory-reports {
+      padding: 15px;
+    }
+
+    .chart-card {
+      height: 250px;
+    }
+
+    .report-item {
+      flex-direction: column;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .report-icon {
+      margin-right: 0;
+    }
+
+    .report-info {
+      width: 100%;
+    }
+
+    .report-name {
+      white-space: normal;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .reports-stats {
+      grid-template-columns: 1fr;
+    }
+
+    .reports-header h1 {
+      font-size: 1.8rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+    }
+
+    .period-selector {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .charts-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .chart-card {
+      height: 220px;
+    }
+
+    .types-grid,
+    .metrics-grid,
+    .financial-cards,
+    .export-options {
+      grid-template-columns: 1fr;
+    }
+
+    .technician-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .report-modal-buttons {
+      flex-direction: column;
+    }
+
+    .btn-view,
+    .btn-download {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .reports-container {
+      padding: 0 5px;
+    }
+
+    .reports-header {
+      padding: 20px 10px;
+    }
+
+    .charts-section,
+    .report-types,
+    .recent-reports,
+    .performance-metrics,
+    .financial-reports,
+    .export-section,
+    .technician-performance,
+    .inventory-reports {
+      padding: 12px;
+    }
+
+    .stat-card,
+    .type-card,
+    .metric-card,
+    .financial-card,
+    .export-option,
+    .technician-card,
+    .inventory-card {
+      padding: 15px;
+    }
+
+    .chart-card {
+      padding: 12px;
+      height: 200px;
+    }
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pulse {
+    0% {
+      transform: scale(1);
+    }
+
+    50% {
+      transform: scale(1.05);
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .stat-card,
+  .type-card,
+  .report-item,
+  .metric-card,
+  .financial-card,
+  .export-option,
+  .technician-card,
+  .inventory-card {
+    animation: fadeIn 0.4s ease;
+  }
+
+  .reports-header {
+    animation: fadeIn 0.3s ease;
+  }
+
+  /* Chart canvas styling */
+  .chart-container canvas {
+    border-radius: var(--border-radius);
+  }
+
+  /* Subheading styling */
+  .subheading {
+    color: var(--text-secondary);
+    margin-top: 8px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'home' %}">Home</a> / Reports
+{% endblock %}
+
+{% block content %}
+<div class="dash">
+  <div class="reports-container">
+    <div class="reports-header">
+      <h1><i class="fas fa-chart-line"></i> Plumbing Business Reports</h1>
+      <p>Comprehensive analytics and insights for your plumbing business performance</p>
+    </div>
+
+    <!-- Reports Stats Section -->
+    <div class="reports-stats">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-dollar-sign"></i>
+        </div>
+        <div class="stat-value">$24,587</div>
+        <div class="stat-label">Monthly Revenue</div>
+        <div class="stat-trend trend-up">+12% this month</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-briefcase"></i>
+        </div>
+        <div class="stat-value">142</div>
+        <div class="stat-label">Completed Jobs</div>
+        <div class="stat-trend trend-up">+8% this month</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-value">87%</div>
+        <div class="stat-label">Customer Satisfaction</div>
+        <div class="stat-trend trend-up">+3% this month</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-truck"></i>
+        </div>
+        <div class="stat-value">38min</div>
+        <div class="stat-label">Avg Response Time</div>
+        <div class="stat-trend trend-down">-5min this month</div>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-section">
+      <div class="section-header">
+        <h2><i class="fas fa-chart-bar"></i> Performance Analytics</h2>
+        <div class="period-selector">
+          <button class="period-btn active">Weekly</button>
+          <button class="period-btn">Monthly</button>
+          <button class="period-btn">Quarterly</button>
+          <button class="period-btn">Yearly</button>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3 class="chart-title">Revenue Trends</h3>
+            <div class="chart-actions">
+              <button class="chart-action-btn"><i class="fas fa-download"></i></button>
+              <button class="chart-action-btn"><i class="fas fa-expand"></i></button>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="revenueChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3 class="chart-title">Job Types Distribution</h3>
+            <div class="chart-actions">
+              <button class="chart-action-btn"><i class="fas fa-download"></i></button>
+              <button class="chart-action-btn"><i class="fas fa-expand"></i></button>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="jobTypesChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3 class="chart-title">Customer Growth</h3>
+            <div class="chart-actions">
+              <button class="chart-action-btn"><i class="fas fa-download"></i></button>
+              <button class="chart-action-btn"><i class="fas fa-expand"></i></button>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="customersChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3 class="chart-title">Service Areas Performance</h3>
+            <div class="chart-actions">
+              <button class="chart-action-btn"><i class="fas fa-download"></i></button>
+              <button class="chart-action-btn"><i class="fas fa-expand"></i></button>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="areasChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Report Types Section -->
+    <div class="report-types">
+      <div class="section-header">
+        <h2><i class="fas fa-file-alt"></i> Report Types</h2>
+        <p class="subheading">
+          <i class="fas fa-arrow-down"></i> You can generate or download reports from here
+        </p>
+      </div>
+
+      <div class="types-grid">
+        <div class="type-card" data-report="Financial Reports"
+          data-desc="Revenue, expenses, profit margins, and financial performance analysis.">
+          <div class="type-icon"><i class="fas fa-dollar-sign"></i></div>
+          <h3 class="type-name">Financial Reports</h3>
+          <p class="type-desc">Revenue, expenses, profit margins, and financial performance analysis</p>
+        </div>
+
+        <div class="type-card" data-report="Job Reports"
+          data-desc="Completed jobs, job types, durations, and technician performance.">
+          <div class="type-icon"><i class="fas fa-briefcase"></i></div>
+          <h3 class="type-name">Job Reports</h3>
+          <p class="type-desc">Completed jobs, job types, durations, and technician performance</p>
+        </div>
+
+        <div class="type-card" data-report="Customer Reports"
+          data-desc="Customer satisfaction, retention rates, and service feedback analysis.">
+          <div class="type-icon"><i class="fas fa-users"></i></div>
+          <h3 class="type-name">Customer Reports</h3>
+          <p class="type-desc">Customer satisfaction, retention rates, and service feedback analysis</p>
+        </div>
+
+        <div class="type-card" data-report="Operational Reports"
+          data-desc="Response times, inventory usage, and operational efficiency metrics.">
+          <div class="type-icon"><i class="fas fa-truck"></i></div>
+          <h3 class="type-name">Operational Reports</h3>
+          <p class="type-desc">Response times, inventory usage, and operational efficiency metrics</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="report-modal" id="reportModal">
+      <div class="report-modal-content">
+        <span class="report-modal-close">&times;</span>
+        <h3 id="reportTitle"></h3>
+        <p id="reportDesc"></p>
+        <div class="report-modal-buttons">
+          <button id="viewReportBtn" class="btn-view"><i class="fas fa-eye"></i> View Report</button>
+          <button id="downloadReportBtn" class="btn-download"><i class="fas fa-download"></i> Download PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Second modal for viewing report -->
+    <div class="report-view-modal" id="reportViewModal">
+      <div class="report-view-content">
+        <span class="report-view-close">&times;</span>
+        <h3 id="viewReportTitle"></h3>
+        <p>This is a preview of your selected report. You can scroll or take action below.</p>
+        <p style="margin-top:20px; font-size:14px; color:#ddd;">(This is just a sample view for demonstration.)</p>
+      </div>
+    </div>
+
+    <!-- Recent Reports Section -->
+    <div class="recent-reports">
+      <div class="section-header">
+        <h2><i class="fas fa-history"></i> Recently Generated Reports</h2>
+      </div>
+
+      <div class="reports-list">
+        <div class="report-item">
+          <div class="report-icon">
+            <i class="fas fa-file-invoice-dollar"></i>
+          </div>
+          <div class="report-info">
+            <div class="report-name">Monthly Financial Summary - October 2023</div>
+            <div class="report-date">Generated on Oct 31, 2023 • PDF • 2.4MB</div>
+          </div>
+          <div class="report-download">
+            <i class="fas fa-download"></i>
+          </div>
+        </div>
+
+        <div class="report-item">
+          <div class="report-icon">
+            <i class="fas fa-clipboard-list"></i>
+          </div>
+          <div class="report-info">
+            <div class="report-name">Job Performance Analysis - Q3 2023</div>
+            <div class="report-date">Generated on Oct 15, 2023 • Excel • 3.1MB</div>
+          </div>
+          <div class="report-download">
+            <i class="fas fa-download"></i>
+          </div>
+        </div>
+
+        <div class="report-item">
+          <div class="report-icon">
+            <i class="fas fa-star"></i>
+          </div>
+          <div class="report-info">
+            <div class="report-name">Customer Satisfaction Report - September 2023</div>
+            <div class="report-date">Generated on Oct 5, 2023 • PDF • 1.8MB</div>
+          </div>
+          <div class="report-download">
+            <i class="fas fa-download"></i>
+          </div>
+        </div>
+
+        <div class="report-item">
+          <div class="report-icon">
+            <i class="fas fa-boxes"></i>
+          </div>
+          <div class="report-info">
+            <div class="report-name">Inventory Usage Report - Q3 2023</div>
+            <div class="report-date">Generated on Oct 3, 2023 • Excel • 2.7MB</div>
+          </div>
+          <div class="report-download">
+            <i class="fas fa-download"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance Metrics Section -->
+    <div class="performance-metrics">
+      <div class="section-header">
+        <h2><i class="fas fa-tachometer-alt"></i> Key Performance Indicators</h2>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-value">92%</div>
+          <div class="metric-label">First-Time Fix Rate</div>
+          <div class="metric-change trend-up">+4% from last month</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-value">78%</div>
+          <div class="metric-label">Repeat Customer Rate</div>
+          <div class="metric-change trend-up">+6% from last month</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-value">$185</div>
+          <div class="metric-label">Average Job Value</div>
+          <div class="metric-change trend-up">+$12 from last month</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-value">4.8/5</div>
+          <div class="metric-label">Average Rating</div>
+          <div class="metric-change trend-up">+0.2 from last month</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Financial Reports Section -->
+    <div class="financial-reports">
+      <div class="section-header">
+        <h2><i class="fas fa-money-bill-wave"></i> Financial Overview</h2>
+      </div>
+
+      <div class="financial-cards">
+        <div class="financial-card">
+          <div class="financial-header">
+            <h3 class="financial-title">Total Revenue</h3>
+            <div class="chart-action-btn"><i class="fas fa-info-circle"></i></div>
+          </div>
+          <div class="financial-amount">$124,587</div>
+          <div class="financial-details">Year-to-date revenue from all services</div>
+        </div>
+
+        <div class="financial-card">
+          <div class="financial-header">
+            <h3 class="financial-title">Expenses</h3>
+            <div class="chart-action-btn"><i class="fas fa-info-circle"></i></div>
+          </div>
+          <div class="financial-amount">$67,342</div>
+          <div class="financial-details">Year-to-date operational costs</div>
+        </div>
+
+        <div class="financial-card">
+          <div class="financial-header">
+            <h3 class="financial-title">Net Profit</h3>
+            <div class="chart-action-btn"><i class="fas fa-info-circle"></i></div>
+          </div>
+          <div class="financial-amount">$57,245</div>
+          <div class="financial-details">Year-to-date profit after expenses</div>
+        </div>
+
+        <div class="financial-card">
+          <div class="financial-header">
+            <h3 class="financial-title">Profit Margin</h3>
+            <div class="chart-action-btn"><i class="fas fa-info-circle"></i></div>
+          </div>
+          <div class="financial-amount">46%</div>
+          <div class="financial-details">Average profit margin across all services</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Technician Performance Section -->
+    <div class="technician-performance">
+      <div class="section-header">
+        <h2><i class="fas fa-user-cog"></i> Technician Performance</h2>
+      </div>
+
+      <div class="technician-grid">
+        <div class="technician-card">
+          <div class="technician-header">
+            <div class="technician-avatar">JD</div>
+            <div class="technician-info">
+              <div class="technician-name">John Davis</div>
+              <div class="technician-role">Senior Plumber</div>
+            </div>
+          </div>
+          <div class="technician-stats">
+            <div class="technician-stat">
+              <div class="technician-stat-value">42</div>
+              <div class="technician-stat-label">Jobs Completed</div>
+            </div>
+            <div class="technician-stat">
+              <div class="technician-stat-value">4.9</div>
+              <div class="technician-stat-label">Avg Rating</div>
+            </div>
+            <div class="technician-stat">
+              <div class="technician-stat-value">94%</div>
+              <div class="technician-stat-label">Satisfaction</div>
+            </div>
+            <div class="technician-stat">
+              <div class="technician-stat-value">$12.4K</div>
+              <div class="technician-stat-label">Revenue</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="technician-card">
+          <div class="technician-header">
+            <div class="technician-avatar">MS</div>
+            <div class="technician-info">
+              <div class="technician-name">Maria Smith</div>
+              <div class="technician-role">Plumbing Technician</div>
+            </div>
+          </div>
+          <div class="technician-stats">
+            <div class="technician-stat">
+              <div class="technician-stat-value">38</div>
+              <div class="technician-stat-label">Jobs Completed</div>
+            </div>
+            <div class="technician-stat">
+              <div class="technician-stat-value">4.7</div>
+              <div class="technician-stat-label">Avg Rating</div>
+            </div>
+            <div class="technician-stat">
+              <div class="technician-stat-value">89%</div>
+              <div class="technician-stat-label">Satisfaction</div>
+            </div>
+            <div class="technician-stat">
+              <div class="technician-stat-value">$10.8K</div>
+              <div class="technician-stat-label">Revenue</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="technician-card">
+          <div class="technician-header">
+            <div class="technician-avatar">RJ</div>
+            <div class="technician-info">
+              <div class="technician-name">Robert Johnson</div>
+              <div class="technician-role">Junior Plumber</div>
+            </div>
+          </div>
+          <div class="technician-stats">
+            <div class="technician-stat">
+              <div class="technician-stat-value">29</div>
+              <div class="technician-stat-label">Jobs Completed</div>
+            </div>
+            <div class="technician-stat">
+              <div class="technician-stat-value">4.5</div>
+              <div class="technician-stat-label">Avg Rating</div>
+            </div>
+            <div class="technician-stat">
+              <div class="technician-stat-value">85%</div>
+              <div class="technician-stat-label">Satisfaction</div>
+            </div>
+            <div class="technician-stat">
+              <div class="technician-stat-value">$8.2K</div>
+              <div class="technician-stat-label">Revenue</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventory Reports Section -->
+    <div class="inventory-reports">
+      <div class="section-header">
+        <h2><i class="fas fa-box-open"></i> Inventory Status</h2>
+      </div>
+
+      <div class="inventory-grid">
+        <div class="inventory-card">
+          <div class="inventory-header">
+            <h3 class="inventory-title">PVC Pipes</h3>
+            <div class="inventory-status status-low">Low Stock</div>
+          </div>
+          <div class="financial-amount">124 units</div>
+          <div class="inventory-details">Last ordered: Oct 15, 2023 • Reorder point: 150 units</div>
+        </div>
+
+        <div class="inventory-card">
+          <div class="inventory-header">
+            <h3 class="inventory-title">Copper Fittings</h3>
+            <div class="inventory-status status-medium">Medium Stock</div>
+          </div>
+          <div class="financial-amount">287 units</div>
+          <div class="inventory-details">Last ordered: Sep 28, 2023 • Reorder point: 200 units</div>
+        </div>
+
+        <div class="inventory-card">
+          <div class="inventory-header">
+            <h3 class="inventory-title">Water Heaters</h3>
+            <div class="inventory-status status-good">Good Stock</div>
+          </div>
+          <div class="financial-amount">18 units</div>
+          <div class="inventory-details">Last ordered: Oct 5, 2023 • Reorder point: 10 units</div>
+        </div>
+
+        <div class="inventory-card">
+          <div class="inventory-header">
+            <h3 class="inventory-title">Pipe Sealants</h3>
+            <div class="inventory-status status-good">Good Stock</div>
+          </div>
+          <div class="financial-amount">42 units</div>
+          <div class="inventory-details">Last ordered: Oct 20, 2023 • Reorder point: 25 units</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export Section -->
+    <div class="export-section">
+      <div class="section-header">
+        <h2><i class="fas fa-file-export"></i> Export Reports</h2>
+      </div>
+
+      <div class="export-options">
+        <div class="export-option">
+          <div class="export-icon">
+            <i class="fas fa-file-pdf"></i>
+          </div>
+          <div class="export-name">PDF Format</div>
+        </div>
+
+        <div class="export-option">
+          <div class="export-icon">
+            <i class="fas fa-file-excel"></i>
+          </div>
+          <div class="export-name">Excel Format</div>
+        </div>
+
+        <div class="export-option">
+          <div class="export-icon">
+            <i class="fas fa-file-csv"></i>
+          </div>
+          <div class="export-name">CSV Format</div>
+        </div>
+
+        <div class="export-option">
+          <div class="export-icon">
+            <i class="fas fa-file-image"></i>
+          </div>
+          <div class="export-name">Image Format</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+
+    // =========================
+    // 🔹 INIT CHARTS
+    // =========================
+    function initCharts() {
+      const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+      new Chart(revenueCtx, {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+          datasets: [{
+            label: 'Monthly Revenue',
+            data: [18500, 21200, 19800, 22400, 23800, 25700, 24300, 26100, 27800, 29500],
+            borderColor: 'var(--accent)',
+            backgroundColor: 'rgba(0, 194, 168, 0.1)',
+            tension: 0.4,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { 
+              beginAtZero: true, 
+              grid: { color: 'var(--glass)' },
+              ticks: {
+                callback: function(value) {
+                  return '$' + value.toLocaleString();
+                }
+              }
+            },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      const jobTypesCtx = document.getElementById('jobTypesChart').getContext('2d');
+      new Chart(jobTypesCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Emergency', 'Maintenance', 'Installation', 'Repair', 'Inspection'],
+          datasets: [{
+            data: [25, 20, 15, 30, 10],
+            backgroundColor: [
+              'var(--danger)', 'var(--accent)', 'var(--info)', 'var(--warning)', 'var(--success)'
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { 
+            legend: { 
+              position: 'bottom',
+              labels: {
+                boxWidth: 12,
+                font: {
+                  size: 10
+                }
+              }
+            } 
+          }
+        }
+      });
+
+      const customersCtx = document.getElementById('customersChart').getContext('2d');
+      new Chart(customersCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+          datasets: [{
+            label: 'New Customers',
+            data: [42, 38, 45, 51, 48, 57, 62, 59, 67, 73],
+            backgroundColor: 'var(--accent)'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { 
+              beginAtZero: true, 
+              grid: { color: 'var(--glass)' } 
+            },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      const areasCtx = document.getElementById('areasChart').getContext('2d');
+      new Chart(areasCtx, {
+        type: 'polarArea',
+        data: {
+          labels: ['Downtown', 'Suburbs', 'Industrial', 'Rural'],
+          datasets: [{
+            data: [35, 25, 20, 20],
+            backgroundColor: [
+              'rgba(0, 194, 168, 0.7)',
+              'rgba(91, 127, 255, 0.7)',
+              'rgba(245, 158, 11, 0.7)',
+              'rgba(16, 185, 129, 0.7)'
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { 
+            legend: { 
+              position: 'bottom',
+              labels: {
+                boxWidth: 12,
+                font: {
+                  size: 10
+                }
+              }
+            } 
+          }
+        }
+      });
+    }
+
+    initCharts();
+
+    // =========================
+    // 🔹 FULLSCREEN FUNCTIONALITY
+    // =========================
+    document.querySelectorAll('.fa-expand').forEach(icon => {
+      icon.addEventListener('click', function () {
+        const card = this.closest('.chart-card');
+        card.classList.add('fullscreen');
+
+        const closeBtn = document.createElement('button');
+        closeBtn.classList.add('close-fullscreen');
+        closeBtn.innerHTML = '&times;';
+        card.appendChild(closeBtn);
+
+        closeBtn.addEventListener('click', () => {
+          card.classList.remove('fullscreen');
+          closeBtn.remove();
+        });
+      });
+    });
+
+    // =========================
+    // 🔹 PDF DOWNLOAD FUNCTIONALITY (CHARTS)
+    // =========================
+    document.querySelectorAll('.fa-download').forEach(icon => {
+      icon.addEventListener('click', async function () {
+        const card = this.closest('.chart-card');
+        const chartCanvas = card.querySelector('canvas');
+        const title = card.querySelector('.chart-title').textContent;
+        const imgData = chartCanvas.toDataURL('image/png', 1.0);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const date = new Date().toLocaleDateString();
+
+        pdf.setFontSize(18);
+        pdf.text('SmartPlumb Co.', 14, 20);
+        pdf.setFontSize(14);
+        pdf.text(title + ' Report', 14, 30);
+        pdf.line(10, 35, 200, 35);
+        pdf.addImage(imgData, 'PNG', 15, 40, 180, 100);
+        pdf.setFontSize(10);
+        pdf.text('Generated on: ' + date, 14, 200);
+        pdf.text('Page 1 of 1', 180, 200);
+        pdf.save(`${title.replace(/\s+/g, '_')}_Report_${date}.pdf`);
+      });
+    });
+
+    // =========================
+    // 🔹 REPORT TYPES MODAL FUNCTIONALITY
+    // =========================
+    const modal = document.getElementById('reportModal');
+    const modalClose = modal?.querySelector('.report-modal-close');
+    const titleEl = document.getElementById('reportTitle');
+    const descEl = document.getElementById('reportDesc');
+    const viewBtn = document.getElementById('viewReportBtn');
+    const downloadBtn = document.getElementById('downloadReportBtn');
+
+    const viewModal = document.getElementById('reportViewModal');
+    const viewClose = viewModal?.querySelector('.report-view-close');
+    const viewTitle = document.getElementById('viewReportTitle');
+
+    // Open main modal on card click
+    document.querySelectorAll('.type-card').forEach(card => {
+      card.addEventListener('click', () => {
+        titleEl.textContent = card.dataset.report;
+        descEl.textContent = card.dataset.desc;
+        modal.style.display = 'flex';
+      });
+    });
+
+    // Close modal
+    modalClose?.addEventListener('click', () => { modal.style.display = 'none'; });
+    viewClose?.addEventListener('click', () => { viewModal.style.display = 'none'; });
+
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) modal.style.display = 'none';
+      if (e.target === viewModal) viewModal.style.display = 'none';
+    });
+
+    // View report (open preview modal)
+    viewBtn?.addEventListener('click', () => {
+      viewTitle.textContent = titleEl.textContent;
+      modal.style.display = 'none';
+      viewModal.style.display = 'flex';
+    });
+
+    // Download PDF for report cards
+    downloadBtn?.addEventListener('click', () => {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const date = new Date().toLocaleDateString();
+
+      pdf.setFontSize(18);
+      pdf.text('SmartPlumb Co.', 14, 20);
+      pdf.setFontSize(14);
+      pdf.text(titleEl.textContent, 14, 30);
+      pdf.line(10, 35, 200, 35);
+      pdf.setFontSize(12);
+      pdf.text(descEl.textContent, 14, 50);
+      pdf.setFontSize(10);
+      pdf.text('Generated on: ' + date, 14, 200);
+      pdf.text('Page 1 of 1', 180, 200);
+
+      pdf.save(`${titleEl.textContent.replace(/\s+/g, '_')}_Report_${date}.pdf`);
+    });
+
+    // =========================
+    // 🔹 PERIOD SELECTOR FUNCTIONALITY
+    // =========================
+    document.querySelectorAll('.period-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        // In a real app, you would update charts based on selected period
+        console.log('Period changed to:', this.textContent);
+      });
+    });
+
+    // =========================
+    // 🔹 RECENT REPORT DOWNLOADS
+    // =========================
+    document.querySelectorAll('.report-download').forEach(downloadBtn => {
+      downloadBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const reportItem = this.closest('.report-item');
+        const reportName = reportItem.querySelector('.report-name').textContent;
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const date = new Date().toLocaleDateString();
+
+        pdf.setFontSize(18);
+        pdf.text('SmartPlumb Co.', 14, 20);
+        pdf.setFontSize(14);
+        pdf.text(reportName, 14, 30);
+        pdf.line(10, 35, 200, 35);
+        pdf.setFontSize(12);
+        pdf.text('This is a sample report for demonstration purposes.', 14, 50);
+        pdf.text('In a real application, this would contain actual report data.', 14, 60);
+        pdf.setFontSize(10);
+        pdf.text('Generated on: ' + date, 14, 200);
+        pdf.text('Page 1 of 1', 180, 200);
+
+        pdf.save(`${reportName.replace(/\s+/g, '_')}_${date}.pdf`);
+      });
+    });
+
+    // =========================
+    // 🔹 EXPORT OPTIONS FUNCTIONALITY
+    // =========================
+    document.querySelectorAll('.export-option').forEach(option => {
+      option.addEventListener('click', function () {
+        const format = this.querySelector('.export-name').textContent.trim().toLowerCase();
+        const { jsPDF } = window.jspdf;
+        const date = new Date().toLocaleDateString();
+
+        // Dummy Data Example (you can replace with real report data)
+        const reportTitle = "SmartPlumb - Service Report";
+        const reportData = [
+          ["Customer", "Job Type", "Status", "Amount"],
+          ["Ali Raza", "Maintenance", "Completed", "$250"],
+          ["Sara Khan", "Installation", "Pending", "$180"],
+          ["Usman Malik", "Repair", "Completed", "$320"]
+        ];
+
+        if (format.includes("pdf")) {
+          // 🔸 PDF Export
+          const pdf = new jsPDF('p', 'mm', 'a4');
+          pdf.setFontSize(18);
+          pdf.text(reportTitle, 14, 20);
+          pdf.setFontSize(12);
+          pdf.text(`Date: ${date}`, 14, 28);
+          pdf.line(10, 32, 200, 32);
+          let y = 40;
+          reportData.forEach((row, i) => {
+            pdf.text(row.join("     "), 14, y);
+            y += 8;
+          });
+          pdf.save(`Report_${date}.pdf`);
+        }
+
+        else if (format.includes("excel")) {
+          // 🔸 Excel Export (.xlsx)
+          let excelData = reportData.map(row => row.join("\t")).join("\n");
+          const blob = new Blob([excelData], { type: "application/vnd.ms-excel" });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = `Report_${date}.xls`;
+          link.click();
+        }
+
+        else if (format.includes("csv")) {
+          // 🔸 CSV Export
+          const csvData = reportData.map(row => row.join(",")).join("\n");
+          const blob = new Blob([csvData], { type: "text/csv" });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = `Report_${date}.csv`;
+          link.click();
+        }
+
+        else if (format.includes("image")) {
+          // 🔸 Image Export (from chart if available)
+          const chartCanvas = document.querySelector('canvas'); // first chart for demo
+          if (!chartCanvas) {
+            alert("No chart found to export as image!");
+            return;
+          }
+          const image = chartCanvas.toDataURL("image/png", 1.0);
+          const link = document.createElement("a");
+          link.href = image;
+          link.download = `Report_${date}.png`;
+          link.click();
+        }
+      });
+    });
+
+  });
+</script>
+
+{% endblock %}
